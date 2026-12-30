@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zero Hour</title>
+<meta name="claude:search" content="Zero Hour is a mobile recipe finder for the Ninja Creami, with over 600 pints from many creators and their published macros. You pick a flavour or a mood, search, filter by calories, protein and diet, open a recipe's ingredients and steps, and star favourites that stay on your phone. It looks like a run of action-film posters: the opening shows a line-up of five pints in a V against a burning city sky, and each recipe gets a lit, textured scoop of its flavour on a dark set with lens flare, smoke, grain and chrome type.">
+<meta name="theme-color" content="#07090e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%2307090e'/%3E%3Cpath d='M30 52 L70 52 L64 90 L36 90 Z' fill='%23596579'/%3E%3Cellipse cx='50' cy='44' rx='26' ry='18' fill='%23ff5470'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07090e;--bg2:#10151f;--panel:#121927;--ink:#eef1f6;--muted:#97a3b6;--line:#242e40;
+--red:#e5232f;--red2:#ff4b55;--blue:#2f8cff;--gold:#f0b93a;
+--display:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;--steel:linear-gradient(180deg,#ffffff 0%,#dfe5ec 30%,#9aa5b5 47%,#3c4554 50%,#7d899b 53%,#e9eef3 76%,#9ba6b6 100%)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:var(--display);font-weight:900;letter-spacing:.01em;line-height:.92;text-transform:uppercase;margin:0}
+.k{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.metal{background:var(--steel);-webkit-background-clip:text;background-clip:text;color:transparent}
+svg.art{display:block;width:100%;height:100%}
+
+/* stage */
+.stage{position:relative;overflow:hidden;min-height:min(88vh,740px);display:grid;align-items:end;isolation:isolate}
+.stage .bgart{position:absolute;inset:0;z-index:-2}
+.bgart .art{position:absolute;inset:0;z-index:-2}
+.stage::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,9,14,.15) 0%,rgba(7,9,14,0) 35%,rgba(7,9,14,.75) 70%,var(--bg) 100%)}
+.stage .wrap{width:100%;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:28px;display:grid;gap:14px}
+.brand{position:absolute;top:max(18px,env(safe-area-inset-top));left:0;right:0}
+.brand .wrap{padding:0 16px;display:flex;align-items:baseline;justify-content:space-between}
+.logo{font-family:var(--display);font-size:30px;letter-spacing:.12em}
+.logo i{font-style:normal;color:var(--red2)}
+.stage h1{font-size:clamp(68px,19vw,150px);line-height:.85;filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))}
+.stage .sub{font-size:clamp(17px,4.4vw,21px);font-weight:600;max-width:34ch;color:#dfe4ec;margin:0}
+.pick{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.pick a{text-decoration:none}
+.pickname{font-family:var(--display);font-size:24px;letter-spacing:.03em}
+
+/* bar */
+.bar{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,rgba(7,9,14,.97),rgba(7,9,14,.88));backdrop-filter:blur(10px);padding:10px 0;border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:8px;align-items:center}
+.search{flex:1;position:relative}
+.search input{width:100%;height:48px;border:1px solid #33405a;border-radius:3px;padding:0 18px;font-size:16px;background:var(--bg2);color:var(--ink)}
+.search input::placeholder{color:#7d899e}
+.ibtn{height:48px;min-width:48px;padding:0 16px;border:1px solid #33405a;border-radius:3px;background:var(--bg2);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.ibtn[aria-pressed=true]{background:var(--gold);color:#07090e;border-color:var(--gold)}
+.btn{height:48px;padding:0 20px;border:0;border-radius:3px;background:var(--red);color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 8px 24px rgba(229,35,47,.35)}
+.btn:hover{background:var(--red2)}
+.btn.ghost{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid rgba(255,255,255,.25)}
+
+/* tiles */
+.sect{padding:24px 0 4px}
+.sect h2{font-size:clamp(30px,7vw,44px)}
+.rowhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tiles{display:flex;gap:12px;overflow-x:auto;padding:14px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.tile{flex:none;width:min(62vw,230px);aspect-ratio:4/3;scroll-snap-align:start;position:relative;border:0;padding:0;border-radius:4px;overflow:hidden;text-align:left;isolation:isolate;background:#111;transition:transform .2s ease}
+.tile:hover{transform:translateY(-3px)}
+.tile.tall{width:min(38vw,170px);aspect-ratio:3/4}
+.tile .art{position:absolute;inset:0;z-index:-2}
+.tile::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(200deg,transparent 30%,rgba(0,0,0,.85))}
+.tile .t{position:absolute;left:14px;right:14px;bottom:12px}
+.tile b{display:block;font-family:var(--display);font-weight:400;font-size:30px;letter-spacing:.03em;line-height:1}
+.tile.tall b{font-size:26px}
+.tile .t span{font-size:13px;color:#d4dae3;font-weight:600}
+.tile .n{position:absolute;top:10px;right:12px;font-family:var(--display);font-size:22px;color:#fff;opacity:.85}
+.tile[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:-3px}
+.tile[aria-pressed=true] .n::before{content:"✓ ";color:var(--gold)}
+.clear{background:none;border:0;color:var(--gold);font-weight:700;min-height:44px;padding:0 4px}
+
+/* filters */
+details.filters{margin:14px 0 6px;border-radius:4px;background:var(--panel);border:1px solid var(--line)}
+details.filters>summary{list-style:none;cursor:pointer;padding:14px 18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+details.filters>summary::-webkit-details-marker{display:none}
+details.filters>summary::after{content:"+";font-size:24px;color:var(--muted)}
+details.filters[open]>summary::after{content:"–"}
+.fbody{padding:0 18px 18px;display:grid;gap:18px}
+.fgroup .k{color:var(--muted);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #33405a;border-radius:3px;background:var(--bg2);padding:6px 14px;min-height:40px;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.range label{font-weight:700;font-size:14px;display:flex;justify-content:space-between}
+input[type=range]{width:100%;height:36px;accent-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select{height:44px;border:1px solid #33405a;border-radius:3px;background:var(--bg2);padding:0 14px;font-size:16px;font-weight:600}
+.note{font-size:13px;color:var(--muted)}
+.count{color:var(--muted);font-weight:600;font-size:14px;margin:10px 0 0}
+
+/* covers */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 0 10px;grid-auto-flow:dense}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media(min-width:1050px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cover{position:relative;border-radius:4px;overflow:hidden;aspect-ratio:3/4;background:#111;isolation:isolate;transition:transform .25s ease,box-shadow .25s ease}
+.cover:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.cover.wide{grid-column:span 2;aspect-ratio:auto;min-height:100%}
+@media(max-width:699px){.cover.wide{aspect-ratio:16/11}}
+.cover>a{position:absolute;inset:0;text-decoration:none;color:inherit;display:block}
+.cover .art{position:absolute;inset:0;z-index:-2}
+.cover::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,transparent 22%,transparent 48%,rgba(4,6,10,.92) 100%)}
+.cover .no{position:absolute;top:12px;left:12px;font-family:var(--display);font-size:18px;letter-spacing:.06em;color:#fff;opacity:.9}
+.cover .vid{font-family:Barlow,sans-serif;font-weight:700;font-size:11px;letter-spacing:0;padding:2px 6px;margin-left:4px;border-radius:2px;background:var(--red);color:#fff;vertical-align:2px}
+.cover .meta{position:absolute;left:12px;right:12px;bottom:12px}
+.cover .fl{color:var(--gold)}
+.cover h3{font-size:clamp(21px,5.4vw,27px);color:#fff;margin-top:4px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.cover.wide h3{font-size:clamp(28px,7vw,44px)}
+.cover .mac{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.cover .mac span{font-weight:700;font-size:13px;padding:2px 8px;border-radius:2px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.15)}
+.cover .mac .c{color:#ff8f96}.cover .mac .p{color:#8cc2ff}
+.cover .by{font-size:12px;color:#c4ccd8;margin-top:6px}
+.fav{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);font-size:22px;line-height:1;display:grid;place-items:center;color:#fff}
+.fav[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#07090e}
+.more{display:flex;justify-content:center;padding:10px 0 34px}
+.empty{border-radius:4px;background:var(--panel);padding:30px;text-align:center;margin:18px 0}
+.empty h2{font-size:36px;margin-bottom:6px}
+
+/* detail */
+.dcover{position:relative;min-height:min(86vh,720px);display:grid;align-items:end;isolation:isolate;overflow:hidden}
+.dcover .art{position:absolute;inset:0;z-index:-2}
+.dcover::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,9,14,.4) 0%,transparent 25%,rgba(7,9,14,.55) 62%,var(--bg) 100%)}
+.dcover .wrap{width:100%;padding-bottom:22px}
+.dtop{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0}
+.dtop .wrap{display:flex;justify-content:space-between;align-items:center;padding-bottom:0}
+.dtop .fav{position:static}
+.dcover h2{font-size:clamp(46px,12vw,96px);margin:6px 0 8px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.8))}
+.dcover .by{font-weight:600;color:#dfe4ec}
+.stats{display:grid;gap:10px;margin-top:18px;max-width:640px}
+.stat{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.6em;gap:10px;align-items:center}
+.stat .k{color:#c4ccd8}
+.track{height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}
+.track i{display:block;height:100%;border-radius:5px;background:var(--c);width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.stat b{font-family:var(--display);font-weight:400;font-size:26px;text-align:right;line-height:1}
+.basis{font-size:13px;color:var(--muted);margin-top:10px;max-width:70ch}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:2px;border:1px solid var(--c,#3a475e);color:var(--c,#d4dae3)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.spin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:1px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:24px}
+.spin div{background:var(--panel);padding:14px 16px}
+.spin .k{color:var(--muted)}
+.spin p{margin:4px 0 0;font-weight:600}
+.dbody{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding:28px 0 10px}
+@media(min-width:900px){.dbody{grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr)}}
+.dbody h3{font-size:34px;margin-bottom:12px}
+ul.ing{list-style:none;padding:0;margin:0}
+ul.ing li{border-bottom:1px solid var(--line);padding:8px 0}
+ul.ing label{display:flex;gap:12px;align-items:flex-start;cursor:pointer;min-height:32px}
+ul.ing input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--red)}
+ul.ing input:checked+span{text-decoration:line-through;opacity:.5}
+.steps{display:grid;gap:12px;counter-reset:s}
+.step{counter-increment:s;position:relative;background:var(--panel);border-radius:4px;padding:16px 16px 16px 76px;min-height:72px}
+.step::before{content:counter(s,decimal-leading-zero);position:absolute;left:16px;top:12px;font-family:var(--display);font-size:44px;line-height:1;background:var(--steel);-webkit-background-clip:text;background-clip:text;color:transparent}
+.step:nth-child(odd){border-left:3px solid var(--red)}
+.step:nth-child(even){border-left:3px solid var(--blue)}
+.notes{background:var(--panel);border-radius:4px;padding:16px;margin-top:16px;font-size:14px}
+.notes p{margin:0 0 8px}.notes p:last-child{margin:0}
+.related{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 0 30px}
+@media(min-width:700px){.related{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+footer{border-top:1px solid var(--line);background:#05070b;color:var(--muted);padding:26px 0 max(28px,env(safe-area-inset-bottom));font-size:14px}
+footer p{margin:0 0 10px;max-width:70ch}
+footer b{color:#d4dae3}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#eef1f6;color:#07090e;border-radius:3px;padding:10px 20px;font-weight:700;z-index:60;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.on{display:block}
+.loading{text-align:center;padding:60px 0}
+.loading h2{font-size:44px}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.fx::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .02' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .86 0 0 0 0 .95 0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E") center/cover;opacity:.32;mix-blend-mode:screen}
+.fx::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.16;mix-blend-mode:overlay}
+
+
+/* tips */
+.brand .wrap{align-items:center}
+.tipsbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.35);border-radius:3px;background:rgba(7,9,14,.55);backdrop-filter:blur(6px);font-weight:700;font-size:14px;text-decoration:none;color:#eef1f6}
+.tipsbtn::before{content:"";width:8px;height:8px;margin-right:8px;background:var(--red2);transform:rotate(45deg)}
+.thead{position:relative;min-height:min(56svh,460px);display:grid;align-items:end;isolation:isolate;overflow:hidden}
+.thead .art{position:absolute;inset:0;z-index:-2}
+.thead::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,9,14,.35),transparent 30%,rgba(7,9,14,.7) 70%,var(--bg))}
+.thead .wrap{width:100%;padding-bottom:20px}
+.thead h2{font-size:clamp(54px,15vw,110px);margin:8px 0}
+.thead p{margin:0;color:#dfe4ec;font-weight:600;max-width:46ch}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+.jump a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid #33405a;border-radius:3px;background:var(--bg2);font-weight:700;font-size:14px;text-decoration:none}
+.tsec{padding:26px 0 4px}
+.tsec h3{font-size:clamp(30px,8vw,44px);margin-bottom:12px}
+.tip{position:relative;background:var(--panel);border-left:3px solid var(--red);padding:14px 16px 12px;margin-bottom:10px}
+.tsec:nth-of-type(even) .tip{border-left-color:var(--blue)}
+.tip b{display:block;font-size:17px;margin-bottom:4px}
+.tip p{margin:0;color:#d4dae3}
+.src{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted)}
+.src a{color:#8cc2ff}
+.vids{display:grid;gap:10px}
+.vids a{display:flex;gap:12px;align-items:center;background:var(--panel);padding:12px 14px;text-decoration:none;min-height:56px}
+.vids a::before{content:"▶";flex:none;width:36px;height:36px;display:grid;place-items:center;background:var(--red);color:#fff;font-size:14px}
+.vids span{font-weight:700}
+
+
+/* banners and pages */
+.banners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:22px}
+.banner{position:relative;min-height:120px;border-radius:4px;overflow:hidden;isolation:isolate;text-decoration:none;display:flex;align-items:flex-end;background:#111}
+.banner .art{position:absolute;inset:0;z-index:-2}
+.banner::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(200deg,transparent 20%,rgba(0,0,0,.88))}
+.banner .bt{padding:12px}
+.banner b{display:block;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:24px;line-height:.95}
+.banner .bt span{font-size:12px;color:#d4dae3;font-weight:600}
+.phead{padding:max(16px,env(safe-area-inset-top)) 0 6px;border-bottom:1px solid var(--line);background:linear-gradient(115deg,#121a29,#07090e 60%,#2a0d12)}
+.framed .phead{padding-top:56px}
+.phead .wrap{display:grid;gap:10px}
+.phead h2{font-size:clamp(44px,12vw,80px)}
+.phead p{margin:0 0 10px;color:#c4ccd8}
+.pbody{padding:18px 0 40px}
+.swap{display:block;margin-top:4px;font-size:13px;color:var(--gold)}
+.swap::before{content:"NZ: ";font-weight:700}
+.seg{display:inline-flex;border:1px solid #33405a;border-radius:3px;overflow:hidden;margin-top:14px}
+.seg button{min-height:40px;padding:0 14px;border:0;background:var(--bg2);font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:#e8ecf2;color:#07090e}
+.scaled{font-size:13px;color:var(--gold);margin-top:6px}
+textarea,.field input,.field select{width:100%;font-size:16px;background:var(--bg2);border:1px solid #33405a;border-radius:3px;padding:10px 12px;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-weight:700;font-size:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.notesbox{margin-top:16px}
+.listrec{background:var(--panel);padding:14px 16px;margin-bottom:12px;border-left:3px solid var(--red)}
+.listrec h3{font-size:26px;margin-bottom:8px}
+.missing{font-size:12px;font-weight:700;color:#fff;background:var(--red);padding:2px 7px;border-radius:2px}
+.mine{font-family:Barlow,sans-serif;font-weight:700;font-size:11px;padding:2px 6px;margin-left:4px;border-radius:2px;background:var(--gold);color:#07090e;vertical-align:2px}
+.danger{background:#5a0f14}
+
+.hint{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:55;display:flex;gap:10px;align-items:center;background:#eef1f6;color:#07090e;border-radius:4px;padding:10px 10px 10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.hint p{margin:0;font-weight:600;font-size:14px;flex:1}
+.hint .ibtn{background:#07090e;color:#eef1f6;border:0}
+/* phone performance */
+img.art{display:block;width:100%;height:100%;object-fit:cover}
+.cover{content-visibility:auto;contain-intrinsic-size:auto 260px}
+.cover .fav{backdrop-filter:none;background:rgba(0,0,0,.6)}
+.cover:hover{transform:none;box-shadow:none}
+@media(hover:hover){.cover:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.55)}}
+.tiles{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+input,textarea,select{font-size:16px}
+/* mobile polish */
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+button,a{touch-action:manipulation}
+@media(max-width:600px){
+ .stage{min-height:min(78svh,680px)}
+ .stage .wrap{padding-bottom:22px;gap:10px}
+ .brand .logo{font-size:24px}
+ .stage h1{font-size:clamp(64px,22vw,96px)}
+ .stage .sub{font-size:16px}
+ .pickname{font-size:20px}
+ .sect{padding-top:18px}
+ .cover h3{font-size:19px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .cover .mac span{font-size:12px;padding:1px 6px}
+ .cover .no{font-size:15px}
+ .grid{gap:10px}
+ .tile{width:min(64vw,220px)}
+ .tile.tall{width:min(36vw,150px)}
+ .dcover{min-height:min(80svh,640px)}
+ .stat{grid-template-columns:4.6em minmax(0,1fr) 4.2em}
+ .step{padding-left:64px}.step::before{font-size:36px}
+}
+.framed .brand{top:50px}.framed .dtop{top:48px}.framed .thead .dtop{top:48px}.framed .dtop{top:48px}.framed .stage .wrap{padding-top:60px}
+[hidden]{display:none!important}
+.stage .flare,.dcover .flare{animation:flare 7s ease-in-out infinite alternate}
+@keyframes flare{from{opacity:.55}to{opacity:1}}
+.rise{animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="listView">
+  <section class="stage" id="stage">
+    <div class="bgart" id="stageArt"></div>
+    <div class="brand"><div class="wrap"><span class="logo">ZERO<i>/</i>HOUR</span><a class="tipsbtn" href="#tips" data-tips>Tips and tricks</a></div></div>
+    <div class="wrap">
+      <h1 class="metal rise">Zero<br>Hour</h1>
+      <p class="sub rise" id="heroLine">Ninja Creami pints, each with the macros its creator published.</p>
+      <div class="pick rise" id="pick"></div>
+    </div>
+  </section>
+
+  <div class="bar">
+    <div class="wrap">
+      <form class="search" id="searchForm" role="search"><input id="q" type="search" placeholder="Search flavours, ingredients, creators" aria-label="Search recipes" autocomplete="off"></form>
+      <button type="button" class="ibtn" id="tabFav" aria-pressed="false" aria-label="Show favourites">★ <span id="favCount">0</span></button>
+      <a class="ibtn" href="#list" data-view="list" aria-label="Shopping list">List</a>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section class="sect">
+      <div class="rowhead"><h2 class="metal">Pick a flavour</h2><button type="button" class="clear" id="clearFlav" hidden>Clear</button></div>
+      <div class="tiles" id="flavours" aria-label="Flavours"></div>
+    </section>
+    <section class="sect banners">
+      <a class="banner" href="#make" data-view="make"><span id="makeArt"></span><span class="bt"><b>What can I make?</b><span>Tick what's in the kitchen and see what's possible</span></span></a>
+      <a class="banner" href="#add" data-view="add"><span id="addArt"></span><span class="bt"><b>Add your own</b><span>Save your own recipes and notes</span></span></a>
+    </section>
+    <section class="sect">
+      <div class="rowhead"><h2 class="metal">Choose your mood</h2><button type="button" class="clear" id="clearMood" hidden>Clear</button></div>
+      <div class="tiles" id="moods" aria-label="Moods"></div>
+      <details class="filters" id="filters">
+        <summary><span>Diet, type and macros <span id="activeCount"></span></span></summary>
+        <div class="fbody">
+          <div class="fgroup"><div class="k">Dietary</div><div class="chips" id="fDiet"></div></div>
+          <div class="fgroup"><div class="k">Type</div><div class="chips" id="fType"></div></div>
+          <div class="fgroup"><div class="k">Base</div><div class="chips" id="fBase"></div></div>
+          <div class="range"><label for="maxCal"><span>Max calories per pint</span><span id="maxCalOut">Any</span></label><input type="range" id="maxCal" min="100" max="1000" step="25" value="1000"></div>
+          <div class="range"><label for="minPro"><span>Min protein per pint</span><span id="minProOut">Any</span></label><input type="range" id="minPro" min="0" max="80" step="5" value="0"></div>
+          <div class="row">
+            <label for="sort" class="note">Sort</label>
+            <select id="sort">
+              <option value="az">A to Z</option>
+              <option value="cal">Fewest calories</option>
+              <option value="pro">Most protein</option>
+              <option value="ratio">Most protein per calorie</option>
+            </select>
+            <button type="button" class="ibtn" id="reset">Clear all</button>
+          </div>
+          <p class="note">Calorie and protein filters use whole-pint figures, so recipes without one drop out when these are set.</p>
+        </div>
+      </details>
+      <p class="count" id="count" aria-live="polite"></p>
+    </section>
+    <div class="grid" id="grid"></div>
+    <div class="more"><button class="btn" id="moreBtn" hidden>Show more</button></div>
+  </main>
+</div>
+<div id="detailView" hidden></div>
+<div id="tipsView" hidden></div>
+<div id="pageView" hidden></div>
+<div class="loading" id="loading"><h2 class="metal">Zero Hour</h2><p id="loadMsg">Loading recipes</p></div>
+
+<footer>
+  <div class="wrap">
+    <p><b>About the numbers.</b> Macros are as each creator published them. Where a creator gives per-serving figures and says how many servings a pint makes, the per-pint figure is worked out and marked. Dietary labels are read from the ingredient lists, so check product labels for allergies.</p>
+    <p><b>About the pictures.</b> The pictures are drawn by this app from each recipe's flavours. The creators' own photos and full write-ups are on their pages: tap through from any recipe.</p>
+    <p><b>About the measurements.</b> Everything is in grams and millilitres, with the creator's cups and spoons in brackets. Where a creator used US cups, ounces or pounds, the metric figure is converted and rounded (a US cup is 240 ml, a NZ cup 250 ml).</p>
+    <p>Favourites, notes and your own recipes are saved on this device only. <a href="#backup" data-view="backup" style="color:#8cc2ff">Back them up or move them to another phone</a>.</p>
+    <p id="installLine"><b>Use it like an app.</b> On iPhone, tap Share then Add to Home Screen. On Android, open the browser menu and tap Install app or Add to home screen. <button type="button" class="ibtn" id="installBtn" hidden style="margin-top:8px">Install app</button></p>
+    <p id="updated"></p>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<div class="hint" id="hint" hidden><p id="hintText"></p><button type="button" class="ibtn" id="hintClose" aria-label="Close">✕</button></div>
+
+<script>
+{
+const MOODS=[
+  {tag:"High protein",c:"#2f8cff",desc:"30 g+ protein a pint",flav:"blueberry",bg:"#0a1630"},
+  {tag:"Low cal",c:"#d9dfe8",desc:"250 cal or less a pint",flav:"lemon",bg:"#141a24"},
+  {tag:"Indulgent",c:"#ff4b55",desc:"Treat-level pints",flav:"chocolate",bg:"#2a0c10",mix:"brownie fudge",two:1},
+  {tag:"Protein dense",c:"#3fd0c9",desc:"10 g+ protein per 100 cal",flav:"mint",bg:"#05221f"},
+  {tag:"Under 150 cal",c:"#a6ef6e",desc:"150 cal or less a pint",flav:"lime",bg:"#0e1f0a",icy:1},
+  {tag:"Copycat",c:"#f0b93a",desc:"Shop and brand lookalikes",flav:"cookies and cream",bg:"#1c1608",mix:"cookie"}
+];
+const FLAVS=[
+  {f:"Chocolate",label:"Chocolate",flav:"chocolate",mix:"fudge sauce"},
+  {f:"Fruit & sorbet",label:"Fruit",flav:"strawberry",mix:"strawberry"},
+  {f:"Vanilla & classic",label:"Vanilla",flav:"vanilla",mix:""},
+  {f:"Peanut butter & nuts",label:"Peanut butter",flav:"peanut",mix:"peanut"},
+  {f:"Cookies, cake & bakery",label:"Cookies and cake",flav:"cookies and cream",mix:"cookie"},
+  {f:"Caramel & toffee",label:"Caramel",flav:"caramel",mix:"caramel sauce"},
+  {f:"Coffee & tea",label:"Coffee and tea",flav:"coffee",mix:""},
+  {f:"Mint",label:"Mint",flav:"mint",mix:"chocolate chip"},
+  {f:"Cereal & breakfast",label:"Cereal",flav:"cereal",mix:"sprinkles"},
+  {f:"Seasonal & holiday",label:"Seasonal",flav:"pumpkin",mix:"cinnamon"}
+];
+const MCOL=Object.fromEntries(MOODS.map(p=>[p.tag,p.c]));
+const DIETS=["No protein powder or shake","Dairy-free","Vegan","Low carb","Sugar-free"];
+const TYPES=["Ice cream","Sorbet","Frozen yoghurt","Gelato","Fruit whip / smoothie bowl","Milkshake"];
+const BASES=["Protein powder base","Protein shake base","Yoghurt base","Cottage cheese base","Fruit base","Uses pudding mix","Uses xanthan or guar gum"];
+const FAV_KEY="creami-app.favs.v1",PREF_KEY="creami-app.prefs.v1",PAGE=40;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n==null?"–":(Math.round(n*10)/10).toString();
+
+/* ---------- cover art, drawn from each recipe's flavours ---------- */
+const PAL=[ // keyword, scoop, shade
+ ["cookies and cream","#ece6dc","#c9c0b2"],["cookies & cream","#ece6dc","#c9c0b2"],["oreo","#ece6dc","#c9c0b2"],
+ ["mint","#8fe3c2","#4fb894"],["matcha","#a3c96a","#6f9a3b"],["pistachio","#b5d184","#82a650"],
+ ["espresso","#7a4b30","#4f2d1a"],["coffee","#946043","#633c25"],["mocha","#6e4532","#45281a"],["chai","#c99a6a","#9b6c40"],
+ ["dark chocolate","#4a2a1a","#2c170d"],["chocolate","#6b3b22","#43220f"],["cocoa","#6b3b22","#43220f"],["brownie","#5a3220","#36190c"],
+ ["strawberry","#ff7d9c","#d9486c"],["raspberry","#e8456e","#b21e48"],["cherry","#c8203f","#8c0f27"],["watermelon","#ff5c7a","#d33454"],
+ ["blueberry","#7466d6","#4a3ca8"],["berry","#c04f8f","#8a2a63"],["acai","#6a2c6e","#451848"],
+ ["mango","#ffab3d","#e07c12"],["peach","#ffb38a","#e8845a"],["orange","#ff9a3d","#de6e12"],["pineapple","#ffd94d","#e3b21f"],
+ ["passionfruit","#ffc340","#d99413"],["lemon","#ffe560","#e2c228"],["lime","#b9e86a","#86bd36"],["citrus","#ffd75a","#e0ae22"],
+ ["banana","#ffe9a3","#e8c96a"],["coconut","#f7f3ea","#d8d0bf"],["pumpkin","#ea8a3c","#b85f1c"],["gingerbread","#a86a3c","#7a4822"],
+ ["eggnog","#f3dea3","#d6bb72"],["cinnamon","#b7773f","#8a5122"],["caramel","#d88c3b","#a6611b"],["toffee","#c47a35","#93531a"],
+ ["butterscotch","#e0a04a","#b07222"],["dulce","#cf8a43","#9e5f20"],["biscoff","#c9823f","#995a20"],["peanut","#cc955c","#9c693a"],
+ ["almond","#e3c29a","#b8956b"],["hazelnut","#a8714a","#7a4b2b"],["nut","#c08a57","#946234"],["birthday","#f6ecd2","#d9caa4"],
+ ["cereal","#f1d9a0","#d2b56d"],["vanilla","#f4e7c6","#d7c398"]
+];
+const BG={"Chocolate":"#22100a","Peanut butter & nuts":"#24160a","Cookies, cake & bakery":"#121827","Fruit & sorbet":"#240a1b","Caramel & toffee":"#241406",
+ "Coffee & tea":"#1a110b","Mint":"#05211b","Vanilla & classic":"#0f1528","Cereal & breakfast":"#1a1030","Seasonal & holiday":"#220a0c"};
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function palette(text){const t=text.toLowerCase();for(const p of PAL)if(t.includes(p[0]))return p;return PAL[PAL.length-1]}
+const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+ <filter id="zhScoop" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="4" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency=".014 .034" numOctaves="3" seed="9" result="t0"/>
+  <feGaussianBlur in="t0" stdDeviation="2.2" result="t"/>
+  <feDiffuseLighting in="t" surfaceScale="3.2" diffuseConstant="1.2" lighting-color="#fff" result="dl"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+  <feBlend in="d" in2="dl" mode="multiply" result="sh"/>
+  <feSpecularLighting in="t" surfaceScale="3.2" specularConstant=".35" specularExponent="12" lighting-color="#fff" result="sp"><fePointLight x="80" y="20" z="240"/></feSpecularLighting>
+  <feComposite in="sh" in2="sp" operator="arithmetic" k2="1" k3=".5" result="lit"/>
+  <feComposite in="lit" in2="d" operator="in"/>
+ </filter>
+ <filter id="zhIcy" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="2" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="12" xChannelSelector="R" yChannelSelector="G" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency=".03 .06" numOctaves="2" seed="5" result="t0"/><feGaussianBlur in="t0" stdDeviation="1.6" result="t"/>
+  <feDiffuseLighting in="t" surfaceScale="3" diffuseConstant="1.1" lighting-color="#fff" result="dl"><feDistantLight azimuth="225" elevation="55"/></feDiffuseLighting>
+  <feBlend in="d" in2="dl" mode="multiply" result="sh"/>
+  <feSpecularLighting in="t" surfaceScale="3" specularConstant=".6" specularExponent="20" lighting-color="#fff" result="sp"><fePointLight x="80" y="20" z="200"/></feSpecularLighting>
+  <feComposite in="sh" in2="sp" operator="arithmetic" k2="1" k3=".9" result="lit"/>
+  <feComposite in="lit" in2="d" operator="in"/>
+ </filter>
+ <filter id="zhCrumb" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".4" numOctaves="2" result="t"/><feDiffuseLighting in="t" surfaceScale="2" lighting-color="#fff" result="dl"><feDistantLight azimuth="225" elevation="40"/></feDiffuseLighting><feBlend in="SourceGraphic" in2="dl" mode="multiply" result="m"/><feComposite in="m" in2="SourceGraphic" operator="in"/></filter>
+ <filter id="zhSmoke" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .02" numOctaves="5" seed="11"/><feColorMatrix values="0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .48 0 0 0 1.6 -.6"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+ <filter id="zhBlur6"><feGaussianBlur stdDeviation="6"/></filter>
+ <filter id="zhBlur2"><feGaussianBlur stdDeviation="2"/></filter>
+</defs></svg>`;
+function art(o){
+  // photo-style key art: a textured scoop lit from behind, on a dark glossy set with teal/orange grade, flare and dust
+  const R=rng(o.seed),id="a"+o.id,[,sc,sh]=palette(o.flav),bg=o.bg||"#10162a",P=v=>v.toFixed(1),mix=(o.mix||"").toLowerCase();
+  const warm=R()<.5,rim=warm?"#ff8a2a":"#2bc6db",rim2=warm?"#2bc6db":"#ff8a2a";
+  const glass=o.type==="Milkshake",bowlWide=o.type==="Fruit whip / smoothie bowl";
+  const cx=150,base=250;
+  // background shards (subtle) and light
+  let shards="";for(let i=0;i<9;i++){const a=(i/9)*Math.PI*2+R()*.5,w=.05+R()*.12,r2=200+R()*160,x0=cx,y0=120;
+    shards+=`<polygon points="${P(x0)},${P(y0)} ${P(x0+Math.cos(a+w)*r2)},${P(y0+Math.sin(a+w)*r2)} ${P(x0+Math.cos(a-w)*r2*.8)},${P(y0+Math.sin(a-w)*r2*.8)}" fill="${i%2?rim:sc}" opacity="${(.05+R()*.08).toFixed(2)}"/>`}
+  let dust="";for(let i=0;i<26;i++){dust+=`<circle cx="${P(R()*300)}" cy="${P(R()*230)}" r="${P(R()*1.2+.2)}" fill="${R()<.35?rim:"#fff"}" opacity="${(R()*.55+.1).toFixed(2)}"/>`}
+  // scoop shape: irregular dome with ragged skirt
+  const blob=(x,y,rx,ry)=>{const n=14,pts=[];for(let i=0;i<n;i++){const t=Math.PI+i/(n-1)*Math.PI,j=1+(R()-.5)*.12;pts.push([x+Math.cos(t)*rx*j,y+Math.sin(t)*ry*j])}
+    const skirt=[];for(let i=0;i<=8;i++){const t=i/8;skirt.push([x+rx*(1.04-2.08*t),y+ry*.32+(i%2?7:-2)*(.6+R()*.6)])}
+    const all=pts.concat(skirt);let d=`M${P(all[0][0])} ${P(all[0][1])}`;
+    for(let i=1;i<all.length;i++){const p=all[i],q=all[i-1];d+=`Q${P(q[0])} ${P(q[1])} ${P((p[0]+q[0])/2)} ${P((p[1]+q[1])/2)}`}return d+"Z"};
+  const filt=o.icy?"zhIcy":"zhScoop";
+  const scoop=(x,y,rx,ry,k)=>`<g><path d="${blob(x,y,rx,ry)}" fill="url(#${id}sg)" filter="url(#${filt})"/>
+    <ellipse cx="${P(x-rx*.3)}" cy="${P(y-ry*.55)}" rx="${P(rx*.35)}" ry="${P(ry*.18)}" fill="#fff" opacity=".22" filter="url(#zhBlur2)"/>
+    <path d="M${P(x+rx*.55)} ${P(y-ry*.8)}Q${P(x+rx*1.02)} ${P(y-ry*.2)} ${P(x+rx*.9)} ${P(y+ry*.25)}" stroke="${rim}" stroke-width="4" fill="none" opacity=".75" filter="url(#zhBlur2)"/></g>`;
+  let vessel="",scoops="",front="";
+  if(glass){
+    vessel=`<path d="M104 92L196 92L184 ${base+40}L116 ${base+40}Z" fill="url(#${id}gl)"/>
+      <path d="M110 118L190 118L182 ${base+34}L118 ${base+34}Z" fill="url(#${id}sg)" opacity=".95"/>
+      <path d="M112 100L120 100L124 ${base+30}L119 ${base+30}Z" fill="#fff" opacity=".28"/><path d="M186 100L190 100L181 ${base+30}L178 ${base+30}Z" fill="${rim}" opacity=".55"/>
+      <ellipse cx="150" cy="92" rx="46" ry="7" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>`;
+    scoops=`<path d="${blob(150,96,50,34)}" fill="#f7f1e6" filter="url(#zhScoop)"/><path d="M168 20L176 104" stroke="#e8edf2" stroke-width="6" stroke-linecap="round"/><path d="M170 20L177 98" stroke="${rim}" stroke-width="1.5" opacity=".7"/>`;
+  }else{
+    const bw=bowlWide?86:74,by=base;
+    vessel=`<path d="M${cx-bw} ${by}Q${cx-bw*.9} ${by+58} ${cx} ${by+62}Q${cx+bw*.9} ${by+58} ${cx+bw} ${by}Z" fill="url(#${id}bw)"/>
+      <ellipse cx="${cx}" cy="${by}" rx="${bw}" ry="13" fill="#0b0f16"/><ellipse cx="${cx}" cy="${by}" rx="${bw}" ry="13" fill="none" stroke="url(#${id}rimg)" stroke-width="2"/>
+      <path d="M${cx+bw*.55} ${by+12}Q${cx+bw*.92} ${by+10} ${cx+bw*.98} ${by+4}" stroke="${rim}" stroke-width="3" fill="none" opacity=".8" filter="url(#zhBlur2)"/>`;
+    const two=o.dense;
+    scoops=two?scoop(cx-26,by-14,54,48)+scoop(cx+30,by-10,50,44)+scoop(cx+2,by-62,50,44):scoop(cx-2,by-18,68,62)+(bowlWide?"":(R()<.45?scoop(cx+40,by-6,40,34):""));
+  }
+  // toppings
+  const top0=glass?70:(o.dense?150:178),zone=()=>({x:110+R()*80,y:top0+R()*(glass?20:42)});
+  let tp="";
+  if(/sprinkle|funfetti|birthday|confetti/.test(mix)){const cs=["#ff4b55","#3b8cff","#f0b93a","#8fe36e","#ff7dd6","#fff"];for(let i=0;i<18;i++){const p=zone();tp+=`<rect x="${P(p.x)}" y="${P(p.y)}" width="7" height="2.4" rx="1.2" fill="${cs[i%6]}" transform="rotate(${P(R()*180)} ${P(p.x)} ${P(p.y)})"/>`}}
+  if(/cookie|oreo|brownie|biscuit|graham|biscoff|cake|crumb|crunch|cereal/.test(mix)){const col=/biscoff|graham|cake|cereal|crunch|biscuit/.test(mix)&&!/oreo|brownie/.test(mix)?"#b9773a":"#1e110a";
+    for(let i=0;i<7;i++){const p=zone(),w=8+R()*12,h=6+R()*8;tp+=`<path d="M${P(p.x)} ${P(p.y)}l${P(w)} ${P(R()*3)}l${P(-R()*3)} ${P(h)}l${P(-w*.9)} ${P(R()*2)}Z" fill="${col}" filter="url(#zhCrumb)" transform="rotate(${P(R()*80-40)} ${P(p.x)} ${P(p.y)})"/>`}}
+  if(/chocolate chip|choc chip|chips|cacao|chocolate shav|dark chocolate/.test(mix)){for(let i=0;i<8;i++){const p=zone();tp+=`<path d="M${P(p.x)} ${P(p.y)}l4 -6l4 6z" fill="#2a160c"/><path d="M${P(p.x+1)} ${P(p.y-1)}l3 -4" stroke="#fff" stroke-opacity=".3" stroke-width=".8"/>`}}
+  if(/peanut|nut|almond|pecan|walnut|pistachio|hazelnut/.test(mix)){for(let i=0;i<8;i++){const p=zone();tp+=`<ellipse cx="${P(p.x)}" cy="${P(p.y)}" rx="${P(3+R()*2)}" ry="${P(2+R()*1.5)}" fill="${/pistachio/.test(mix)?"#9cbf5a":"#d7a467"}" filter="url(#zhCrumb)" transform="rotate(${P(R()*180)} ${P(p.x)} ${P(p.y)})"/>`}}
+  if(/berr|cherr/.test(mix)){const c=/blue/.test(mix)?["#3e3591","#6b5fd0"]:["#b0122f","#ff5a6e"];for(let i=0;i<4;i++){const p=zone();tp+=`<circle cx="${P(p.x)}" cy="${P(p.y)}" r="${P(5+R()*2.5)}" fill="url(#${id}bb)"/>`}
+    tp=tp.replace(/__/g,"");}
+  if(/caramel|sauce|drizzle|syrup|fudge|ganache|magic shell|nutella|honey/.test(mix)&&!glass){const y=o.dense?140:178,col=/caramel|dulce|butterscotch|honey|biscoff/.test(mix)?["#7a3a08","#e39a3c"]:["#1a0c05","#6b3a1e"];
+    tp+=`<path d="M108 ${y+18}C122 ${y-2} 134 ${y+30} 150 ${y+8}S180 ${y+28} 194 ${y+4}" stroke="${col[0]}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M108 ${y+16}C122 ${y-4} 134 ${y+28} 150 ${y+6}S180 ${y+26} 194 ${y+2}" stroke="${col[1]}" stroke-width="1.6" fill="none" opacity=".8" stroke-linecap="round"/>`}
+  if(/mint|basil|herb/.test(mix)&&!/chocolate mint|mint chip/.test(mix)){const p=zone();tp+=`<path d="M${P(p.x)} ${P(p.y)}q10 -12 22 -4q-10 12 -22 4z" fill="#2f8f4a"/><path d="M${P(p.x)} ${P(p.y)}q11 -6 22 -4" stroke="#7fd08f" stroke-width=".8" fill="none"/>`}
+  const bb=/blue/.test(mix)?["#6b5fd0","#2a2270"]:["#ff6a7c","#7a0a1f"];
+  return `<div class="fx"></div><svg class="art" viewBox="0 0 300 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+   <radialGradient id="${id}k" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="${sc}" stop-opacity=".55"/><stop offset=".35" stop-color="${sh}" stop-opacity=".35"/><stop offset=".75" stop-color="${bg}" stop-opacity=".7"/><stop offset="1" stop-color="#020306"/></radialGradient>
+   <radialGradient id="${id}r" cx="${warm?"100%":"0%"}" cy="30%" r="75%"><stop offset="0" stop-color="${rim}" stop-opacity=".45"/><stop offset="1" stop-color="${rim}" stop-opacity="0"/></radialGradient>
+   <radialGradient id="${id}r2" cx="${warm?"0%":"100%"}" cy="85%" r="70%"><stop offset="0" stop-color="${rim2}" stop-opacity=".3"/><stop offset="1" stop-color="${rim2}" stop-opacity="0"/></radialGradient>
+   <radialGradient id="${id}sg" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".18" stop-color="${sc}"/><stop offset=".75" stop-color="${sh}"/><stop offset="1" stop-color="#1a0f0a"/></radialGradient>
+   <linearGradient id="${id}bw" x1="0" x2="1"><stop offset="0" stop-color="#0a0d13"/><stop offset=".35" stop-color="#2a313d"/><stop offset=".5" stop-color="#454e5c"/><stop offset=".8" stop-color="#151a22"/><stop offset="1" stop-color="${rim}" stop-opacity=".6"/></linearGradient>
+   <linearGradient id="${id}rimg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="${rim}"/></linearGradient>
+   <linearGradient id="${id}gl" x1="0" x2="1"><stop offset="0" stop-color="#cfe3ff" stop-opacity=".25"/><stop offset=".5" stop-color="#cfe3ff" stop-opacity=".06"/><stop offset="1" stop-color="#cfe3ff" stop-opacity=".22"/></linearGradient>
+   <radialGradient id="${id}bb" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="${bb[0]}"/><stop offset="1" stop-color="${bb[1]}"/></radialGradient>
+   <linearGradient id="${id}fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d121b"/><stop offset="1" stop-color="#020306"/></linearGradient>
+   <linearGradient id="${id}f" x1="0" x2="1"><stop offset="0" stop-color="${rim2}" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="${rim2}" stop-opacity="0"/></linearGradient>
+   <radialGradient id="${id}v" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+  </defs>
+  <rect width="300" height="360" fill="#030409"/><rect width="300" height="360" fill="url(#${id}k)"/>
+  <rect width="300" height="360" fill="url(#${id}r)"/><rect width="300" height="360" fill="url(#${id}r2)"/>
+  ${shards}
+  <ellipse class="flare" cx="150" cy="${glass?84:118}" rx="200" ry="1.4" fill="url(#${id}f)" opacity=".8"/>
+  <path d="M0 ${base+22}L300 ${base+16}L300 360L0 360Z" fill="url(#${id}fl)"/>
+  <ellipse cx="150" cy="${base+60}" rx="110" ry="14" fill="#000" opacity=".7" filter="url(#zhBlur6)"/>
+  <ellipse cx="150" cy="${glass?100:150}" rx="80" ry="70" fill="${sc}" opacity=".22" filter="url(#zhBlur6)"/>
+  ${dust}${vessel}${scoops}${tp}
+  <rect width="300" height="360" fill="url(#${id}v)"/></svg>`;
+}
+function heroArt(){
+  // team line-up poster: five pints in a V, low angle, burning sky, city silhouette, debris and sparks
+  const R=rng(20261230),P=v=>v.toFixed(1),W=400,H=500;
+  const team=[["mint",-152,348,.7],["mango",152,348,.7],["strawberry",-84,378,.9],["cookies and cream",84,378,.9],["chocolate",0,418,1.18]];
+  let city="";let x=0;while(x<W){const w=8+R()*20,h=20+R()*120,sp=R()<.15;city+=`<rect x="${P(x)}" y="${P(318-h)}" width="${P(w)}" height="${P(h+60)}" fill="#1c1418" opacity=".75"/>`+(sp?`<path d="M${P(x+w/2)} ${P(318-h-22)}V${P(318-h)}" stroke="#1c1418" stroke-width="1.5" opacity=".75"/>`:"");
+    for(let i=0;i<3;i++){if(R()<.5)city+=`<rect x="${P(x+3+R()*(w-6))}" y="${P(318-h+6+R()*(h-10))}" width="2" height="3" fill="#ffb15a" opacity="${(.3+R()*.5).toFixed(2)}"/>`}x+=w+1}
+  let debris="";for(let i=0;i<26;i++){const cx=R()*W,cy=R()*300,k=2+R()*9,an=R()*6.28,q=[0,1,2].map(j=>{const t=an+j*2.1+R()*.5;return P(cx+Math.cos(t)*k)+","+P(cy+Math.sin(t)*k*.7)}).join(" ");debris+=`<polygon points="${q}" fill="#07090e" stroke="#ff8a2a" stroke-opacity=".5" stroke-width=".6"/>`}
+  let sparks="";for(let i=0;i<40;i++){const x0=R()*W,y0=R()*360,l=6+R()*22,a=-1.2+R()*.5;sparks+=`<path d="M${P(x0)} ${P(y0)}l${P(Math.cos(a)*l)} ${P(Math.sin(a)*l)}" stroke="${R()<.7?"#ffb15a":"#fff"}" stroke-width="${P(.6+R()*1.2)}" opacity="${(.4+R()*.6).toFixed(2)}" stroke-linecap="round"/>`}
+  const pint=(fl,dx,by,k,i)=>{const [,sc,sh]=palette(fl),cx=200+dx,w=58*k,h=96*k,tw=w*.92,top=by-h,rim=dx<0?"#2bc6db":"#ff8a2a";
+    const ow=tw*1.12,dome=`M${P(cx-ow)} ${P(top+6*k)}C${P(cx-ow*1.02)} ${P(top-40*k)} ${P(cx-ow*.35)} ${P(top-66*k)} ${P(cx)} ${P(top-58*k)}C${P(cx+ow*.45)} ${P(top-68*k)} ${P(cx+ow)} ${P(top-42*k)} ${P(cx+ow)} ${P(top+6*k)}Q${P(cx+ow*.6)} ${P(top+12*k)} ${P(cx+ow*.45)} ${P(top+22*k)}Q${P(cx+ow*.38)} ${P(top+12*k)} ${P(cx)} ${P(top+10*k)}Q${P(cx-ow*.4)} ${P(top+12*k)} ${P(cx-ow*.55)} ${P(top+26*k)}Q${P(cx-ow*.65)} ${P(top+10*k)} ${P(cx-ow)} ${P(top+6*k)}Z`;
+    return `<g>
+     <ellipse cx="${P(cx)}" cy="${P(by+4)}" rx="${P(w*1.3)}" ry="${P(8*k)}" fill="#000" opacity=".8" filter="url(#zhBlur6)"/>
+     <path d="M${P(cx-tw)} ${P(top)}L${P(cx+tw)} ${P(top)}L${P(cx+w)} ${P(by)}L${P(cx-w)} ${P(by)}Z" fill="url(#hs${i})" filter="url(#zhScoop)"/>
+     <path d="M${P(cx-tw)} ${P(top)}L${P(cx+tw)} ${P(top)}L${P(cx+w)} ${P(by)}L${P(cx-w)} ${P(by)}Z" fill="url(#hg)"/>
+     <path d="M${P(cx-tw*1.01)} ${P(top+h*.34)}L${P(cx+tw*1.01)} ${P(top+h*.34)}L${P(cx+tw+(w-tw)*.66)} ${P(top+h*.66)}L${P(cx-tw-(w-tw)*.66)} ${P(top+h*.66)}Z" fill="#0a0d14" opacity=".88"/>
+     <path d="M${P(cx-tw*1.01)} ${P(top+h*.34)}L${P(cx+tw*1.01)} ${P(top+h*.34)}" stroke="url(#hband)" stroke-width="${P(1.6*k)}"/>
+     <path d="M${P(cx-tw*.6)} ${P(top+h*.5)}L${P(cx+tw*.6)} ${P(top+h*.5)}" stroke="${sc}" stroke-width="${P(3*k)}" opacity=".9"/>
+     <path d="M${P(cx+tw*.82)} ${P(top+6)}L${P(cx+w*.86)} ${P(by-4)}" stroke="${rim}" stroke-width="${P(3*k)}" opacity=".9" filter="url(#zhBlur2)"/>
+     <path d="M${P(cx-tw*.7)} ${P(top+8)}L${P(cx-w*.72)} ${P(by-6)}" stroke="#fff" stroke-width="${P(2*k)}" opacity=".35"/>
+     <ellipse cx="${P(cx)}" cy="${P(top)}" rx="${P(tw*1.04)}" ry="${P(7*k)}" fill="#c9d2de" opacity=".55"/>
+     <path d="${dome}" fill="url(#hs${i})" filter="url(#zhScoop)"/>
+     <path d="M${P(cx+tw*.5)} ${P(top-38*k)}Q${P(cx+tw*1.05)} ${P(top-22*k)} ${P(cx+tw*.95)} ${P(top)}" stroke="${rim}" stroke-width="${P(3.5*k)}" fill="none" opacity=".85" filter="url(#zhBlur2)"/>
+    </g>`};
+  const grads=team.map(([fl],i)=>{const [,sc,sh]=palette(fl);return `<radialGradient id="hs${i}" cx="35%" cy="20%" r="95%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".2" stop-color="${sc}"/><stop offset=".8" stop-color="${sh}"/><stop offset="1" stop-color="#140b07"/></radialGradient>`}).join("");
+  return `<div class="fx"></div><svg class="art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>${grads}
+   <radialGradient id="hx" cx="50%" cy="30%" r="70%"><stop offset="0" stop-color="#fff2c8"/><stop offset=".08" stop-color="#ffb04a"/><stop offset=".3" stop-color="#d4471a" stop-opacity=".85"/><stop offset=".6" stop-color="#3a0d10" stop-opacity=".6"/><stop offset="1" stop-color="#05070c"/></radialGradient>
+   <radialGradient id="ht" cx="0%" cy="0%" r="90%"><stop offset="0" stop-color="#1b8fb0" stop-opacity=".7"/><stop offset="1" stop-color="#1b8fb0" stop-opacity="0"/></radialGradient>
+   <radialGradient id="ht2" cx="100%" cy="0%" r="80%"><stop offset="0" stop-color="#1b8fb0" stop-opacity=".45"/><stop offset="1" stop-color="#1b8fb0" stop-opacity="0"/></radialGradient>
+   <linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".25" stop-color="#fff" stop-opacity=".08"/><stop offset=".6" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></linearGradient>
+   <linearGradient id="hband" x1="0" x2="1"><stop offset="0" stop-color="#5b6678"/><stop offset=".5" stop-color="#eef2f6"/><stop offset="1" stop-color="#5b6678"/></linearGradient>
+   <linearGradient id="hfog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a3a" stop-opacity="0"/><stop offset=".7" stop-color="#c2552a" stop-opacity=".45"/><stop offset="1" stop-color="#2a1410" stop-opacity=".9"/></linearGradient>
+   <linearGradient id="hground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f0c"/><stop offset=".4" stop-color="#0a0b10"/><stop offset="1" stop-color="#020306"/></linearGradient>
+   <linearGradient id="hf" x1="0" x2="1"><stop offset="0" stop-color="#2bc6db" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#2bc6db" stop-opacity="0"/></linearGradient>
+   <radialGradient id="hv" r="78%"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></radialGradient>
+  </defs>
+  <rect width="${W}" height="${H}" fill="url(#hx)"/><rect width="${W}" height="${H}" fill="url(#ht)"/><rect width="${W}" height="${H}" fill="url(#ht2)"/>
+  <rect width="${W}" height="340" fill="#8a4a2a" filter="url(#zhSmoke)" opacity=".85"/>
+  <ellipse cx="200" cy="230" rx="120" ry="90" fill="#ff7a22" opacity=".45" filter="url(#zhBlur6)"/>
+  <ellipse cx="200" cy="250" rx="60" ry="40" fill="#ffd27a" opacity=".55" filter="url(#zhBlur6)"/>
+  <g filter="url(#zhBlur2)">${city}</g>
+  <rect y="220" width="${W}" height="110" fill="url(#hfog)"/>
+  <path d="M0 336L${W} 330L${W} ${H}L0 ${H}Z" fill="url(#hground)"/>
+  <path d="M120 400L160 360L175 372M260 395L240 352L228 364M200 420L196 386" stroke="#ff8a2a" stroke-width="1.2" opacity=".55" fill="none"/>
+  ${debris}
+  <ellipse class="flare" cx="200" cy="246" rx="280" ry="1.8" fill="url(#hf)"/><ellipse cx="200" cy="246" rx="150" ry="7" fill="url(#hf)" opacity=".3"/>
+  ${team.map((t,i)=>pint(t[0],t[1],t[2],t[3],i)).join("")}
+  ${sparks}
+  <rect width="${W}" height="${H}" fill="url(#hv)"/></svg>`;
+}
+const IMG={};
+function asImg(html,key){
+  if(!(window.URL&&URL.createObjectURL&&window.Blob))return html;
+  if(IMG[key])return IMG[key];
+  const inner=DEFS.match(/<defs>([\s\S]*)<\/defs>/)[1];
+  const svg=html.replace('<div class="fx"></div>','').replace('<svg class="art"','<svg xmlns="http://www.w3.org/2000/svg" width="300" height="360"').replace("<defs>","<defs>"+inner);
+  return IMG[key]=`<img class="art" src="${URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}))}" alt="" decoding="async">`;
+}
+const coverArt=r=>asImg(recipeArt(r),"c"+r.id);
+const recipeArt=(r,sfx="")=>art({seed:hash(r.id),id:hash(r.id).toString(36)+sfx,flav:r.name+" "+r.keywords.join(" "),bg:BG[r.flavour],mix:[r.name,...r.mixins,...r.keywords].join(" "),type:r.type,dense:r.tags.includes("Indulgent"),icy:r.type==="Sorbet"});
+
+
+/* ---------- tips (own words; each tip credits where it came from) ---------- */
+const SRC={
+ tt:["Tasting Table: 12 mistakes to avoid","https://www.tastingtable.com/1668514/ninja-creami-mistakes-avoid/"],
+ tg:["Tom's Guide: do's and don'ts","https://www.tomsguide.com/home/ninja-creami-dos-and-donts-try-these-tips-for-better-ice-cream"],
+ dm:["The Daily Meal: 9 hacks","https://www.thedailymeal.com/2074096/ninja-creami-hacks-to-try/"],
+ bb:["Basics with Bails: 10 tips","https://basicswithbails.com/popular/ninja-creami-ice-cream/10-ninja-creami-tips"]
+};
+const TIPS=[
+ {id:"freeze",t:"Freezing",items:[
+  ["Give it the full 24 hours","Freeze every base for at least 24 hours in the coldest part of the freezer, away from the door. A half-frozen base spins into soup.",["tt","tg"]],
+  ["Do the spoon test","Press a spoon into the middle of the frozen pint. If there's a bump in the centre, it isn't frozen through yet.",["dm"]],
+  ["Freeze it flat and upright","A pint frozen on a tilt spins unevenly. If one freezes crooked, let it melt, smooth it and freeze it again.",["tt","tg"]],
+  ["Fill to the line, then tap","Fill to the max fill line, then tap the pint on the bench a few times to knock out air bubbles.",["tg"]],
+  ["Freeze in the pint itself","Don't line the pint or freeze the base elsewhere. A loose frozen block spins in place instead of being shaved.",["tt"]],
+  ["Run a production line","Spare pints are cheap. Freeze two or three bases at once so there's always one ready.",["bb"]]
+ ]},
+ {id:"spin",t:"Before you spin",items:[
+  ["Take the chill off","Leave the pint on the bench for about 10 minutes, or run it under warm (not hot) water for 30 to 60 seconds. The blade cuts more evenly when the outside isn't rock hard.",["tg","dm","bb"]],
+  ["Pick the right programme","Lite Ice Cream suits high-protein, low-sugar or low-fat bases. Ice Cream suits richer, sweeter bases. Sorbet is for fruit with little dairy, and Gelato is for custard bases.",["dm","tt"]],
+  ["Match the recipe to your model","Original pints hold about 470 ml and Deluxe pints about 710 ml. A Deluxe recipe will overfill a standard pint.",["tt","bb"]]
+ ]},
+ {id:"texture",t:"Fixing texture",items:[
+  ["Powdery? Re-spin before adding milk","If the first spin comes out dry or crumbly, hit Respin first. Only add liquid if it's still powdery after that.",["bb","tt"]],
+  ["Then add a splash","For soft-serve texture, add 15 to 30 ml of milk and Respin again.",["bb"]],
+  ["Scrape the sides","Push the frozen bits on the walls back into the middle before each Respin, and flatten the top.",["bb","tt"]],
+  ["Don't overdo it","One Respin makes it thicker and creamier, two or three gets you soft serve. More than three overworks it.",["dm"]],
+  ["Use a binder for icy bases","About 1 g (¼ tsp) of xanthan or guar gum, or a tablespoon (about 10 g) of sugar-free instant pudding mix, keeps ice crystals small. Any more and it turns gummy.",["bb","dm"]],
+  ["Fat fights ice","Higher-fat or ultra-filtered milk gives a creamier pint than thin almond milk. Mix the two if you're counting calories.",["bb"]],
+  ["Sweeten a little extra","Freezing dulls sweetness, so make the base slightly sweeter than you want the finished pint.",["tg"]]
+ ]},
+ {id:"protein",t:"Protein pints",items:[
+  ["Choose a smooth powder","Gritty powders stay gritty. Powders that already contain a gum work best, and plant proteins usually need a thickener.",["dm"]],
+  ["Blend it properly","Blend or froth the powder fully into the liquid before freezing, so there are no clumps to hit the blade.",["dm"]],
+  ["Strong flavours win","Chocolate, coffee and peanut butter hide protein taste better than delicate flavours.",["dm"]]
+ ]},
+ {id:"mixins",t:"Mix-ins",items:[
+  ["Chop first","The Mix-in programme folds things through but won't break up hard pieces. Chop chocolate, biscuits and nuts before adding them.",["bb","tt"]],
+  ["Dig a well","Make a hole down the middle with a spoon, add the mix-ins and keep everything below the max fill line.",["tt"]],
+  ["Skip fresh fruit and runny sauces","Fresh fruit, jam and runny sauces go soggy or icy. Use frozen fruit or a magic-shell topping instead.",["tt"]],
+  ["Don't Respin after mix-ins","Respin will pulverise them. Mix-in is the last spin.",["tt"]]
+ ]},
+ {id:"fruit",t:"Fruit and sorbets",items:[
+  ["Use ripe fruit","Fruit at its peak needs less added sweetener and tastes better.",["tg"]],
+  ["Strain the seeds","Blend berries with the liquid first, then push it through a fine sieve to remove seeds and pulp.",["tg"]]
+ ]},
+ {id:"care",t:"Leftovers and care",items:[
+  ["Refreezing leftovers","Scrape the sides, smooth the top flat and refreeze. Next time, run the same programme again rather than Respin.",["tt"]],
+  ["Look after the blade","Take the paddle out of the lid, wash the blade on its own and dry it straight away. Pull out the rubber seal to clean it too.",["tt","bb"]],
+  ["Taming the noise","A vented sound shield helps. Never throw a tea towel or blanket over the machine, as it can overheat.",["dm"]]
+ ]}
+];
+const VIDS=[
+ ["20 Ninja Creami Tips! Get The Perfect Pint, Every Time","https://www.youtube.com/watch?v=ZNDf83VwCNs"],
+ ["5 Years Of Ninja Creami Advice In 8 minutes","https://www.youtube.com/watch?v=boxzrWOkQgw"],
+ ["Ninja Creami Ice Cream Maker: Easy Beginner's Guide","https://www.youtube.com/watch?v=ExDFofa2mcM"],
+ ["Ninja Creami Protein Ice Cream Recipes & Tips","https://www.youtube.com/watch?v=bXizvHhqYjg"]
+];
+function tipsPage(){
+  const ext=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
+  return `<section class="thead">${art({seed:hash("tips"),id:"tp",flav:"vanilla",bg:"#0f1528",mix:"caramel sauce",dense:1})}
+   <div class="dtop"><div class="wrap"><button type="button" class="ibtn" id="back">‹ All recipes</button></div></div>
+   <div class="wrap"><span class="k" style="color:var(--gold)">Field manual</span><h2 class="metal">Tips and tricks</h2>
+   <p>The habits that separate a creamy pint from an icy one, gathered from guides and videos and written up in plain terms.</p></div></section>
+  <div class="wrap">
+   <nav class="jump" aria-label="Sections">${TIPS.map(s=>`<a href="#tips" data-jump="${s.id}">${esc(s.t)}</a>`).join("")}<a href="#tips" data-jump="watch">Watch</a></nav>
+   ${TIPS.map(s=>`<section class="tsec" id="t-${s.id}"><h3 class="metal">${esc(s.t)}</h3>${s.items.map(([b,p,src])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p><div class="src">From ${src.map(k=>ext(SRC[k][1],SRC[k][0])).join(" · ")}</div></div>`).join("")}</section>`).join("")}
+   <section class="tsec" id="t-watch"><h3 class="metal">Watch</h3><div class="vids">${VIDS.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span>${esc(t)}</span></a>`).join("")}</div>
+   <p class="note">Videos open on YouTube.</p></section>
+  </div>`;
+}
+
+
+/* ---------- NZ swaps (shown under matching ingredients) ---------- */
+const SWAPS=[
+ [/fairlife[^,(]*(shake|core power)|core power|premier protein|protein shake/i,"Anchor Protein+ shakes are the closest local option. Macros will differ, so check the label."],
+ [/fairlife/i,"Anchor Protein+ milk, or trim milk (green top). Protein will be lower than the US figure."],
+ [/heavy (whipping )?cream|whipping cream|double cream/i,"standard cream."],
+ [/half[ -]and[ -]half/i,"half milk, half cream."],
+ [/graham/i,"Griffin's Malt Biscuits or digestives."],
+ [/jell-?o|sugar[- ]free (instant )?pudding|instant pudding/i,"Gregg's instant pudding (New World, Pak'nSave) is the closest, but it isn't sugar-free. Or leave it out and add 1 g xanthan gum."],
+ [/allulose/i,"Whole Earth Allulose (Pak'nSave) or health stores."],
+ [/clean simple eats|\bcse\b|whey\+|isopure|1up|ghost protein|quest protein|ryse|dymatize|optimum nutrition/i,"any whey protein powder in the same flavour. Macros will differ."],
+ [/swerve/i,"an erythritol sweetener."],
+ [/\b2%\s*(milk|reduced)/i,"Lite milk (light blue top)."],
+ [/skim milk|fat[- ]free milk|nonfat milk/i,"trim milk (green top)."],
+ [/whole milk/i,"standard milk (dark blue top)."]
+];
+const swapFor=t=>{for(const [re,txt] of SWAPS)if(re.test(t))return txt;return ""};
+
+/* ---------- Deluxe scaling ---------- */
+const UFR={"½":.5,"¼":.25,"¾":.75,"⅓":1/3,"⅔":2/3,"⅛":.125};
+function pnum(t){let v=0;t=t.trim();for(const k in UFR)if(t.includes(k)){v+=UFR[k];t=t.replace(k," ")}t=t.replace(/&|and/g," ");for(const p of t.split(/\s+/).filter(Boolean)){if(p.includes("/")){const [a,b]=p.split("/");v+=(+a)/(+b)}else v+=+p}return v}
+function fnum(v,unit){if(/^(g|ml)$/.test(unit)){return v>=20?String(Math.round(v/5)*5):v>=10?String(Math.round(v)):String(Math.round(v*10)/10)}
+  const FR=[[0,""],[.25,"¼"],[1/3,"⅓"],[.5,"½"],[2/3,"⅔"],[.75,"¾"],[1,""]];let w=Math.floor(v),r=v-w,best=FR[0];for(const c of FR)if(Math.abs(c[0]-r)<Math.abs(best[0]-r))best=c;if(best[0]===1){w+=1;best=FR[0]}return (w?String(w):"")+best[1]||"0"}
+const QRE=/((?:\d+(?:\.\d+)?(?:\s*(?:&|and)?\s*\d+\/\d+)?|\d+\/\d+|\d*\s*[½¼¾⅓⅔⅛]))(\s*(?:–|-)\s*(?:\d+(?:\.\d+)?|\d+\/\d+|[½¼¾]))?\s*(g|ml|cups?|tbsp|tsp|scoops?)\b/gi;
+function scaleLine(t,f){if(f===1)return t;let done=false;
+  let out=t.replace(QRE,(m,a,b,u)=>{done=true;const ul=u.toLowerCase();const a2=fnum(pnum(a)*f,ul);const b2=b?"–"+fnum(pnum(b.replace(/[–-]/,""))*f,ul):"";return `${a2}${b2} ${u}`});
+  if(!done)out=out.replace(/^(\d+(?:\.\d+)?|\d+\/\d+)(\s+)/,(m,a,sp)=>fnum(pnum(a)*f,"x")+sp);
+  return out}
+const isDeluxe=r=>/deluxe|24\s?oz|710\s?ml/i.test([r.name,r.serving,r.basis,r.notes].join(" "));
+
+/* ---------- What can I make? ---------- */
+const HAVE=[
+ ["Dairy milk",t=>/\bmilk\b/.test(t)&&!/almond|oat|soy|cashew|coconut|rice milk|condensed|evaporated|milkshake|shake|powdered milk|milk chocolate/.test(t)],
+ ["Plant milk",t=>/(almond|oat|soy|cashew|rice) milk|almondmilk|oatmilk/.test(t)],
+ ["Protein powder",t=>/protein powder|whey|casein|isolate|scoop/.test(t)&&!/shake/.test(t)],
+ ["Protein shake",t=>/shake|core power|premier protein/.test(t)&&!/milkshake/.test(t)],
+ ["Greek yoghurt",t=>/yogh?urt|skyr/.test(t)],
+ ["Cottage cheese",t=>/cottage cheese/.test(t)],
+ ["Cream cheese",t=>/cream cheese/.test(t)],
+ ["Cream",t=>/\bcream\b/.test(t)&&!/ice cream|cream cheese|sour cream|coconut cream|cream of|whipped topping|cookies (and|&) cream/.test(t)||/half[ -]and[ -]half/.test(t)],
+ ["Pudding mix",t=>/pudding/.test(t)],
+ ["Xanthan or guar gum",t=>/xanthan|guar/.test(t)],
+ ["Sugar or sweetener",t=>/sugar|sweetener|stevia|monk ?fruit|allulose|erythritol|swerve|splenda|honey|maple|syrup|agave/.test(t)&&!/sugar[- ]free (pudding|syrup)/.test(t)],
+ ["Cocoa powder",t=>/cocoa|cacao powder/.test(t)],
+ ["Chocolate",t=>/chocolate|choc chips|cacao nibs/.test(t)&&!/cocoa|protein|pudding|milk/.test(t)],
+ ["Peanut butter",t=>/peanut butter|pb2|pb fit|nut butter/.test(t)],
+ ["Banana",t=>/banana/.test(t)],
+ ["Berries",t=>/berr|cherr/.test(t)],
+ ["Other fruit",t=>/mango|pineapple|peach|lemon|lime|orange|passion|watermelon|apple|kiwi|pear|grape|pumpkin/.test(t)],
+ ["Coffee",t=>/coffee|espresso/.test(t)],
+ ["Biscuits",t=>/cookie|oreo|biscuit|graham|biscoff/.test(t)&&!/cookie butter/.test(t)],
+ ["Eggs",t=>/\begg/.test(t)],
+ ["Condensed milk",t=>/condensed|evaporated/.test(t)],
+ ["Coconut milk or cream",t=>/coconut (milk|cream)/.test(t)]
+];
+function needs(r){if(r._need)return r._need;const s=new Set();for(const line of r.ingredients){const t=line.toLowerCase();for(const [k,f] of HAVE)if(f(t))s.add(k)}return r._need=[...s]}
+
+/* ---------- local stores ---------- */
+const K={notes:"creami-app.notes.v1",mine:"creami-app.mine.v1",list:"creami-app.list.v1",have:"creami-app.have.v1",size:"creami-app.size.v1"};
+let notes={},mine=[],ticks={},have=[],sizePref="native";
+function mineToRecipe(m){const p=[m.cal,m.pro,m.carb,m.fat].map(v=>v===""||v==null?null:+v);
+  const tags=[];if(p[1]>=30)tags.push("High protein");if(p[0]&&p[1]!=null&&p[1]*100/p[0]>=10)tags.push("Protein dense");if(p[0]!=null&&p[0]<=250)tags.push("Low cal");if(p[0]!=null&&p[0]<=150)tags.push("Under 150 cal");if(p[0]>=400)tags.push("Indulgent");
+  return {id:m.id,mine:true,name:m.name||"My recipe",creator:"My recipe",platform:"Mine",url:"",serving:"1 pint",basis:"whole pint",stated:p,pint:p[0]!=null?p:null,calc:false,
+   flavour:m.flavour||"Vanilla & classic",flavours:[m.flavour||"Vanilla & classic"],keywords:[],type:m.type||"Ice cream",tags,dietary:[],base:[],
+   ingredients:(m.ing||"").split("\n").map(x=>x.trim()).filter(Boolean),mixins:[],method:(m.method||"").split("\n").map(x=>x.trim()).filter(Boolean),
+   programme:m.programme||"Lite Ice Cream",respin:"",freeze:"24 hours",dietNotes:"",notes:m.notes||"",video:null,est:[],raw:m}}
+
+/* ---------- state ---------- */
+let BASE=[],R=[],byId={},num={},storeOK=true,shown=PAGE,lastScroll=0,inApp=false;
+let favs=new Set();
+const blank=()=>({q:"",tab:"all",powers:[],flavour:[],diet:[],type:[],base:[],maxCal:1000,minPro:0,sort:"az"});
+let S=blank();
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){storeOK=false;return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){storeOK=false}}
+function saveFavs(){save(FAV_KEY,[...favs]);$("favCount").textContent=[...favs].filter(id=>byId[id]).length}
+function savePrefs(){const {q,tab,...rest}=S;save(PREF_KEY,rest)}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2200)}
+const inFlav=(r,f)=>r.flavour===f||(f!=="Vanilla & classic"&&r.flavours.includes(f));
+
+function chipRow(el,list,key){el.innerHTML=list.map(v=>`<button type="button" class="chip" data-k="${key}" data-v="${esc(v)}" aria-pressed="${S[key].includes(v)}">${esc(v)}</button>`).join("")}
+function drawTiles(){
+  $("flavours").innerHTML=FLAVS.map((m,i)=>`<button type="button" class="tile tall" data-k="flavour" data-v="${esc(m.f)}" aria-pressed="${S.flavour.includes(m.f)}">
+    ${asImg(art({seed:hash(m.f),id:"f"+i,flav:m.flav,bg:BG[m.f],mix:m.mix,icy:m.f==="Fruit & sorbet"}),"f"+i)}
+    <span class="n">${R.filter(r=>inFlav(r,m.f)).length}</span><span class="t"><b>${esc(m.label)}</b></span></button>`).join("");
+  $("moods").innerHTML=MOODS.map((m,i)=>`<button type="button" class="tile" data-k="powers" data-v="${esc(m.tag)}" aria-pressed="${S.powers.includes(m.tag)}">
+    ${asImg(art({seed:hash(m.tag),id:"m"+i,flav:m.flav,bg:m.bg,mix:m.mix||"",dense:m.two,icy:m.icy}),"m"+i)}
+    <span class="n">${R.filter(r=>r.tags.includes(m.tag)).length}</span><span class="t"><b style="color:${m.c}">${esc(m.tag)}</b><span>${esc(m.desc)}</span></span></button>`).join("");
+}
+function drawControls(){
+  document.querySelectorAll(".tile").forEach(b=>b.setAttribute("aria-pressed",S[b.dataset.k].includes(b.dataset.v)));
+  $("clearFlav").hidden=!S.flavour.length;$("clearMood").hidden=!S.powers.length;
+  chipRow($("fDiet"),DIETS,"diet");chipRow($("fType"),TYPES,"type");chipRow($("fBase"),BASES,"base");
+  $("q").value=S.q;$("maxCal").value=S.maxCal;$("minPro").value=S.minPro;$("sort").value=S.sort;
+  $("maxCalOut").textContent=S.maxCal>=1000?"Any":S.maxCal+" cal";
+  $("minProOut").textContent=S.minPro<=0?"Any":S.minPro+" g";
+  $("tabFav").setAttribute("aria-pressed",S.tab==="fav");
+  const n=S.diet.length+S.type.length+S.base.length+(S.maxCal<1000)+(S.minPro>0);
+  $("activeCount").textContent=n?`(${n} on)`:"";
+}
+
+function matches(r){
+  if(S.tab==="fav"&&!favs.has(r.id))return false;
+  if(S.powers.some(t=>!r.tags.includes(t)))return false;
+  if(S.diet.some(t=>!r.dietary.includes(t)))return false;
+  if(S.flavour.length&&!S.flavour.some(f=>inFlav(r,f)))return false;
+  if(S.type.length&&!S.type.includes(r.type))return false;
+  if(S.base.length&&!S.base.some(b=>r.base.includes(b)))return false;
+  if(S.maxCal<1000&&!(r.pint&&r.pint[0]!=null&&r.pint[0]<=S.maxCal))return false;
+  if(S.minPro>0&&!(r.pint&&r.pint[1]!=null&&r.pint[1]>=S.minPro))return false;
+  if(S.q){const w=S.q.toLowerCase().split(/\s+/).filter(Boolean);if(!w.every(x=>r._hay.includes(x)))return false}
+  return true;
+}
+const BIG=1e9,ratio=r=>{const m=r.pint||r.stated;return m&&m[0]&&m[1]!=null?m[1]/m[0]:-1};
+const SORTS={az:(a,b)=>a.name.localeCompare(b.name),cal:(a,b)=>(a.pint?.[0]??BIG)-(b.pint?.[0]??BIG)||a.name.localeCompare(b.name),
+  pro:(a,b)=>(b.pint?.[1]??-1)-(a.pint?.[1]??-1)||a.name.localeCompare(b.name),ratio:(a,b)=>ratio(b)-ratio(a)||a.name.localeCompare(b.name)};
+
+const no=r=>r.mine?"My recipe":"No. "+String(num[r.id]).padStart(3,"0");
+function cover(r,wide){
+  const on=favs.has(r.id),m=r.pint||r.stated;
+  return `<article class="cover${wide?" wide":""}">${coverArt(r)}
+  <a href="#r-${r.id}" data-open="${r.id}" aria-label="${esc(r.name)}"><span class="no">${r.mine?`<span class="mine">My recipe</span>`:no(r)}${r.video&&r.video.kind==="video"?` <span class="vid">▶ Video</span>`:""}</span>
+  <span class="meta"><span class="k fl">${esc(r.flavour)}</span><h3>${esc(r.name)}</h3>
+  <span class="mac"><span class="c">${fmt(m[0])} cal</span><span class="p">${fmt(m[1])} g protein</span>${r.pint?"":`<span>per serving</span>`}</span>
+  ${wide?`<span class="by" style="display:block">${esc(r.creator)}</span>`:""}</span></a>
+  <button type="button" class="fav" data-fav="${r.id}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} favourites">${on?"★":"☆"}</button></article>`;
+}
+function drawList(keep){
+  const list=R.filter(matches).sort(SORTS[S.sort]||SORTS.az);
+  if(!keep)shown=PAGE;
+  $("grid").innerHTML=list.length?list.slice(0,shown).map((r,i)=>cover(r,i%9===0&&list.length>2)).join("")
+    :(S.tab==="fav"&&!favs.size?`<div class="empty" style="grid-column:1/-1"><h2>No favourites yet</h2><p>Tap the star on any recipe to keep it here.${storeOK?"":" This preview can't save favourites, but the shared version will."}</p></div>`
+    :`<div class="empty" style="grid-column:1/-1"><h2>Nothing matches</h2><p>Try fewer filters or another search.</p></div>`);
+  $("count").textContent=`${list.length} recipe${list.length===1?"":"s"}${S.tab==="fav"?" in your favourites":""}`;
+  $("moreBtn").hidden=list.length<=shown;$("moreBtn").textContent=`Show more (${Math.max(0,list.length-shown)} left)`;
+}
+function drawStage(){
+  const d=new Date(),key=`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  const pool=R.filter(r=>r.pint&&r.tags.includes("High protein"));const r=pool[hash(key)%pool.length]||R[0];
+  $("stageArt").innerHTML=heroArt();
+  $("pick").innerHTML=`<a class="btn" href="#r-${r.id}" data-open="${r.id}">Tonight's pick ›</a><span><span class="pickname">${esc(r.name)}</span><br><span class="note">${fmt(r.pint[0])} cal · ${fmt(r.pint[1])} g protein a pint</span></span>`;
+}
+
+function detail(r){
+  const dlx=isDeluxe(r),want=sizePref==="native"?(dlx?"deluxe":"std"):sizePref,f=want===(dlx?"deluxe":"std")?1:(want==="deluxe"?1.5:2/3);
+  const sc=a=>a&&a.map(v=>v==null?null:Math.round(v*f*10)/10);
+  const on=favs.has(r.id),s=sc(r.stated),p=sc(r.pint),m=p||s;
+  const stat=(lab,v,max,c,u)=>`<div class="stat"><span class="k">${lab}</span><span class="track"><i style="--c:${c}" data-w="${v==null?0:Math.min(100,v/max*100).toFixed(1)}"></i></span><b>${fmt(v)}${u}</b></div>`;
+  const stated=`As published: ${fmt(s[0])} cal and ${fmt(s[1])} g protein, ${esc(r.serving)}${r.basis?" ("+esc(r.basis)+")":""}.`;
+  const li=a=>a.map(x=>{const t=scaleLine(x,f),sw=swapFor(x);return `<li><label><input type="checkbox"><span>${esc(t)}${sw?`<span class="swap">${esc(sw)}</span>`:""}</span></label></li>`}).join("");
+  const rel=R.filter(x=>x.id!==r.id&&x.flavour===r.flavour).sort((a,b)=>hash(a.id+r.id)-hash(b.id+r.id)).slice(0,4);
+  const fl=(FLAVS.find(x=>x.f===r.flavour)||{label:r.flavour}).label;
+  return `<section class="dcover">${recipeArt(r,"d")}
+    <div class="dtop"><div class="wrap"><button type="button" class="ibtn" id="back">‹ All recipes</button><button type="button" class="fav" data-fav="${r.id}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} favourites">${on?"★":"☆"}</button></div></div>
+    <div class="wrap"><span class="k" style="color:var(--gold)">${no(r)} · ${esc(r.flavour)} · ${esc(r.type)}</span>
+      <h2 class="metal">${esc(r.name)}</h2><div class="by">By ${esc(r.creator)} on ${esc(r.platform)}</div>
+      <div class="seg" role="group" aria-label="Pint size"><button type="button" data-size="std" aria-pressed="${want==="std"}">Standard pint</button><button type="button" data-size="deluxe" aria-pressed="${want==="deluxe"}">Deluxe pint</button></div>
+      ${f!==1?`<p class="scaled">Scaled for a ${want==="deluxe"?"Deluxe (about 710 ml)":"standard (about 470 ml)"} pint from the creator's ${dlx?"Deluxe":"standard"} recipe. Amounts and macros are multiplied, so round to suit.</p>`:""}
+      <div class="stats">${stat("Calories",m[0],1000,"var(--red2)","")}${stat("Protein",m[1],80,"var(--blue)"," g")}${stat("Carbs",m[2],150,"#d4dae3"," g")}${stat("Fat",m[3],60,"var(--gold)"," g")}</div>
+      <p class="basis"><b>${p?"Per pint.":"Per serving as published."}</b> ${p?(r.calc?`Worked out from the creator's per-serving figures (${r.spp} servings a pint). `:"")+stated:"The source doesn't say how much of a pint this covers. "+stated}</p>
+      <div class="tags">${r.tags.map(t=>`<span class="tag" style="--c:${MCOL[t]||"#d4dae3"}">${esc(t)}</span>`).join("")}${r.dietary.map(d=>`<span class="tag">${esc(d)}</span>`).join("")}</div>
+      <div class="actions">${r.mine?`<button type="button" class="btn" data-edit="${r.id}">Edit</button><button type="button" class="btn ghost danger" data-del="${r.id}">Delete</button>`:""}${r.video?`<a class="btn" href="${esc(r.video.url)}" target="_blank" rel="noopener noreferrer">▶ ${r.video.kind==="video"?"Watch the video on "+esc(r.video.site):"Creator's "+esc(r.video.site)+" videos"}</a>`:""}${r.mine||(r.video&&r.video.url===r.url)?"":`<a class="btn${r.video?" ghost":""}" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Creator's photo and original ↗</a>`}<button type="button" class="btn ghost" id="copyLink">Copy link</button></div>
+    </div></section>
+  <div class="wrap">
+    <div class="spin"><div><span class="k">Programme</span><p>${esc(r.programme)}</p></div><div><span class="k">Freeze</span><p>${esc(r.freeze||"Not stated")}</p></div><div><span class="k">Re-spin</span><p>${esc(r.respin||"As needed")}</p></div>${r.base.length?`<div><span class="k">Base</span><p>${esc(r.base.join(", "))}</p></div>`:""}</div>
+    <div class="dbody">
+      <section><h3 class="metal">Ingredients</h3><ul class="ing">${li(r.ingredients)}</ul>${r.mixins.length?`<h3 class="metal" style="margin-top:22px">Mix-ins and toppings</h3><ul class="ing">${li(r.mixins)}</ul>`:""}</section>
+      <section><h3 class="metal">Method</h3><div class="steps">${r.method.map(x=>`<div class="step">${esc(x)}</div>`).join("")}</div>
+        ${r.mine?"":`<p class="note">A summary of the creator's method. Their original has the full detail.</p>`}
+        <div class="notesbox"><h3 class="metal" style="font-size:28px">My notes</h3><textarea id="myNotes" data-note="${r.id}" placeholder="Tweaks, ratings, what worked">${esc(notes[r.id]||"")}</textarea><p class="note">Saved on this device as you type.</p></div>
+        ${r.notes||r.dietNotes?`<div class="notes">${r.dietNotes?`<p>${esc(r.dietNotes)}</p>`:""}${r.notes?`<p>${esc(r.notes)}</p>`:""}</div>`:""}</section>
+    </div>
+    ${rel.length?`<h3 class="metal" style="font-size:34px;margin-top:20px">More ${esc(fl.toLowerCase())}</h3><div class="related">${rel.map(x=>cover(x,false)).join("")}</div>`:""}
+  </div>`;
+}
+
+
+function phead(title,sub){return `<header class="phead"><div class="wrap"><div><button type="button" class="ibtn" id="back">‹ All recipes</button></div><h2 class="metal">${title}</h2>${sub?`<p>${sub}</p>`:""}</div></header>`}
+function listPage(){
+  const fl=[...favs].map(id=>byId[id]).filter(Boolean);
+  if(!fl.length)return phead("Shopping list","Built from your favourites.")+`<div class="wrap pbody"><div class="empty"><h2>No favourites yet</h2><p>Star a few recipes and their ingredients will show up here.</p></div></div>`;
+  return phead("Shopping list",`Ingredients for your ${fl.length} favourite${fl.length>1?"s":""}. Tick things off as you shop.`)+`<div class="wrap pbody">
+   <div class="row" style="margin-bottom:14px"><button type="button" class="btn" id="copyList">Copy list</button><button type="button" class="btn ghost" id="clearTicks">Clear ticks</button></div>
+   ${fl.map(r=>`<section class="listrec"><h3>${esc(r.name)}</h3><ul class="ing">${r.ingredients.concat(r.mixins).map((x,i)=>{const sw=swapFor(x);return `<li><label><input type="checkbox" data-tick="${r.id}|${i}" ${(ticks[r.id]||[]).includes(i)?"checked":""}><span>${esc(x)}${sw?`<span class="swap">${esc(sw)}</span>`:""}</span></label></li>`}).join("")}</ul></section>`).join("")}</div>`;
+}
+function listText(){return [...favs].map(id=>byId[id]).filter(Boolean).map(r=>r.name+"\n"+r.ingredients.concat(r.mixins).filter((x,i)=>!(ticks[r.id]||[]).includes(i)).map(x=>"- "+x).join("\n")).join("\n\n")}
+function makePage(){
+  const hs=new Set(have);
+  const res=R.map(r=>{const n=needs(r);return {r,miss:n.filter(k=>!hs.has(k)),n:n.length}}).filter(x=>x.n&&x.miss.length<=1).sort((a,b)=>a.miss.length-b.miss.length||a.r.name.localeCompare(b.r.name));
+  const ready=res.filter(x=>!x.miss.length),one=res.filter(x=>x.miss.length===1);
+  const grid=a=>`<div class="grid">${a.slice(0,40).map(x=>cover(x.r,false).replace('<span class="meta">',x.miss.length?`<span class="meta"><span class="missing">Need: ${esc(x.miss[0])}</span><br>`:'<span class="meta">')).join("")}</div>`;
+  return phead("What can I make?","Tick what you've got. Salt, vanilla, spices and water are assumed.")+`<div class="wrap pbody">
+   <div class="chips">${HAVE.map(([k])=>`<button type="button" class="chip" data-have="${esc(k)}" aria-pressed="${hs.has(k)}">${esc(k)}</button>`).join("")}</div>
+   ${hs.size?`<h3 class="metal" style="font-size:32px;margin-top:22px">Ready to make (${ready.length})</h3>${ready.length?grid(ready):`<p class="note">Nothing yet. Tick a few more.</p>`}
+   <h3 class="metal" style="font-size:32px;margin-top:22px">One thing short (${one.length})</h3>${one.length?grid(one):`<p class="note">Nothing here yet.</p>`}`:`<p class="note" style="margin-top:16px">Start by ticking what's in your fridge and pantry.</p>`}</div>`;
+}
+let editId=null;
+function addPage(){
+  const m=editId?(mine.find(x=>x.id===editId)||{}):{};
+  const opt=(list,v)=>list.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
+  return phead(editId?"Edit recipe":"Add your own","Saved on this device. Amounts per whole pint.")+`<form class="wrap pbody" id="addForm">
+   <div class="field"><label for="fName">Name</label><input id="fName" required value="${esc(m.name||"")}"></div>
+   <div class="field"><label for="fFlav">Flavour</label><select id="fFlav">${opt(FLAVS.map(x=>x.f),m.flavour||"Vanilla & classic")}</select></div>
+   <div class="field"><label for="fType">Type</label><select id="fType">${opt(TYPES,m.type||"Ice cream")}</select></div>
+   <div class="field"><label for="fProg">Programme</label><input id="fProg" value="${esc(m.programme||"Lite Ice Cream")}"></div>
+   <div class="field"><label>Macros per pint</label><div class="grid4">
+    <input id="fCal" inputmode="decimal" placeholder="Cal" aria-label="Calories" value="${esc(m.cal??"")}"><input id="fPro" inputmode="decimal" placeholder="Protein g" aria-label="Protein" value="${esc(m.pro??"")}">
+    <input id="fCarb" inputmode="decimal" placeholder="Carbs g" aria-label="Carbs" value="${esc(m.carb??"")}"><input id="fFat" inputmode="decimal" placeholder="Fat g" aria-label="Fat" value="${esc(m.fat??"")}"></div></div>
+   <div class="field"><label for="fIng">Ingredients, one per line</label><textarea id="fIng">${esc(m.ing||"")}</textarea></div>
+   <div class="field"><label for="fMeth">Method, one step per line</label><textarea id="fMeth">${esc(m.method||"")}</textarea></div>
+   <div class="field"><label for="fNotes">Notes</label><textarea id="fNotes" style="min-height:70px">${esc(m.notes||"")}</textarea></div>
+   <button type="submit" class="btn">${editId?"Save changes":"Save recipe"}</button>
+  </form>`;
+}
+function backupPage(){
+  return phead("Backup","Move your favourites, notes and own recipes to another phone.")+`<div class="wrap pbody">
+   <p>1. On this phone, copy your backup code and send it to yourself.</p>
+   <button type="button" class="btn" id="copyBackup">Copy backup code</button>
+   <p style="margin-top:22px">2. On the new phone, open this app, come back here and paste the code.</p>
+   <div class="field"><label for="restoreBox">Backup code</label><textarea id="restoreBox" placeholder="Paste the code here"></textarea></div>
+   <button type="button" class="btn ghost" id="restoreBtn">Restore</button><p class="note" id="restoreMsg"></p></div>`;
+}
+const backupCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:1,favs:[...favs],notes,mine,ticks,have}))));
+
+function route(){
+  const h=location.hash.slice(1),r=h.startsWith("r-")?byId[h.slice(2)]:null,tips=h==="tips",PG={list:listPage,make:makePage,add:addPage,backup:backupPage}[h];
+  $("tipsView").hidden=!tips;$("pageView").hidden=!PG;
+  if(PG){$("listView").hidden=true;$("detailView").hidden=true;$("pageView").innerHTML=PG();document.title=({list:"Shopping list",make:"What can I make?",add:"Add your own",backup:"Backup"})[h]+" · Zero Hour";window.scrollTo(0,0);return}
+  if(tips){$("listView").hidden=true;$("detailView").hidden=true;$("tipsView").innerHTML=tipsPage();document.title="Tips and tricks · Zero Hour";window.scrollTo(0,0);return}
+  $("listView").hidden=!!r;$("detailView").hidden=!r;
+  if(r){$("detailView").innerHTML=detail(r);document.title=r.name+" · Zero Hour";window.scrollTo(0,0);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".track i").forEach(i=>i.style.width=i.dataset.w+"%")))}
+  else{document.title="Zero Hour";drawList(true);requestAnimationFrame(()=>window.scrollTo(0,lastScroll))}
+}
+function go(id){if($("detailView").hidden)lastScroll=window.scrollY;inApp=true;location.hash="r-"+id}
+function rebuild(){
+  const my=mine.map(mineToRecipe);R=my.concat(BASE);byId={};
+  for(const r of R){byId[r.id]=r;if(!r._hay||r.mine)r._hay=[r.name,r.creator,r.flavour,r.type,r.video?"video "+r.video.site:"",...r.keywords,...r.ingredients,...r.mixins,...r.tags,...r.dietary,r.mine?"my recipe mine":""].join(" ").toLowerCase()}
+}
+function update(){savePrefs();drawControls();drawList();snap()}
+function snap(){window.claude?.hot?.snapshot?.(()=>({S,shown,hash:location.hash}))}
+function toggleFav(id){
+  favs.has(id)?favs.delete(id):favs.add(id);saveFavs();
+  document.querySelectorAll(`[data-fav="${id}"]`).forEach(b=>{const on=favs.has(id);b.setAttribute("aria-pressed",on);b.textContent=on?"★":"☆";b.setAttribute("aria-label",(on?"Remove from":"Add to")+" favourites")});
+  toast(storeOK?(favs.has(id)?"Added to favourites":"Removed from favourites"):"Favourites can't be saved in this preview");
+  if(S.tab==="fav"&&$("detailView").hidden)drawList(true);
+}
+function bind(){
+  document.addEventListener("click",e=>{
+    const f=e.target.closest("[data-fav]");if(f){e.preventDefault();toggleFav(f.dataset.fav);return}
+    const c=e.target.closest("[data-k]");if(c){const a=S[c.dataset.k],i=a.indexOf(c.dataset.v);i<0?a.push(c.dataset.v):a.splice(i,1);update();return}
+    const o=e.target.closest("[data-open]");if(o){e.preventDefault();go(o.dataset.open);return}
+    const pv=e.target.closest("[data-view]");if(pv){e.preventDefault();if($("detailView").hidden&&$("tipsView").hidden&&$("pageView").hidden)lastScroll=window.scrollY;if(pv.dataset.view==="add")editId=null;inApp=true;location.hash=pv.dataset.view;return}
+    const sz=e.target.closest("[data-size]");if(sz){sizePref=sz.dataset.size;save(K.size,sizePref);route();return}
+    const hv=e.target.closest("[data-have]");if(hv){const k=hv.dataset.have,i=have.indexOf(k);i<0?have.push(k):have.splice(i,1);save(K.have,have);const y=window.scrollY;$("pageView").innerHTML=makePage();window.scrollTo(0,y);return}
+    const ed=e.target.closest("[data-edit]");if(ed){editId=ed.dataset.edit;inApp=true;location.hash="add";return}
+    const dl=e.target.closest("[data-del]");if(dl){if(dl.dataset.armed){mine=mine.filter(x=>x.id!==dl.dataset.del);save(K.mine,mine);favs.delete(dl.dataset.del);saveFavs();rebuild();toast("Recipe deleted");location.hash="";}else{dl.dataset.armed="1";dl.textContent="Tap again to delete"}return}
+    if(e.target.closest("#copyList")){navigator.clipboard?.writeText(listText()).then(()=>toast("List copied"),()=>toast("Couldn't copy here"));return}
+    if(e.target.closest("#clearTicks")){ticks={};save(K.list,ticks);$("pageView").innerHTML=listPage();return}
+    if(e.target.closest("#copyBackup")){navigator.clipboard?.writeText(backupCode()).then(()=>toast("Backup code copied"),()=>toast("Couldn't copy here"));return}
+    if(e.target.closest("#restoreBtn")){try{const d=JSON.parse(decodeURIComponent(escape(atob($("restoreBox").value.trim()))));if(!d||d.v!==1)throw 0;
+       favs=new Set([...favs,...(d.favs||[])]);notes={...notes,...(d.notes||{})};const ids=new Set(mine.map(x=>x.id));mine=mine.concat((d.mine||[]).filter(x=>x&&x.id&&!ids.has(x.id)));ticks={...ticks,...(d.ticks||{})};have=[...new Set(have.concat(d.have||[]))];
+       save(K.notes,notes);save(K.mine,mine);save(K.list,ticks);save(K.have,have);saveFavs();rebuild();$("restoreMsg").textContent="Restored. Your favourites and notes are back."}catch(err){$("restoreMsg").textContent="That code didn't work. Check it was copied in full."}return}
+    const tb=e.target.closest("[data-tips]");if(tb){e.preventDefault();if($("detailView").hidden&&$("tipsView").hidden)lastScroll=window.scrollY;inApp=true;location.hash="tips";return}
+    const j=e.target.closest("[data-jump]");if(j){e.preventDefault();document.getElementById("t-"+j.dataset.jump)?.scrollIntoView?.({behavior:"smooth",block:"start"});return}
+    if(e.target.closest("#back")){if(inApp){inApp=false;history.back()}else location.hash="";return}
+    if(e.target.closest("#copyLink")){navigator.clipboard?.writeText(location.href).then(()=>toast("Link copied"),()=>toast("Couldn't copy here"));return}
+  });
+  let t;$("q").addEventListener("input",e=>{clearTimeout(t);t=setTimeout(()=>{S.q=e.target.value.trim();drawList();snap()},150)});
+  $("searchForm").addEventListener("submit",e=>{e.preventDefault();$("q").blur()});
+  $("maxCal").addEventListener("input",e=>{S.maxCal=+e.target.value;update()});
+  $("minPro").addEventListener("input",e=>{S.minPro=+e.target.value;update()});
+  $("sort").addEventListener("change",e=>{S.sort=e.target.value;update()});
+  $("reset").addEventListener("click",()=>{const tab=S.tab;S=blank();S.tab=tab;update()});
+  $("clearFlav").addEventListener("click",()=>{S.flavour=[];update()});
+  $("clearMood").addEventListener("click",()=>{S.powers=[];update()});
+  $("tabFav").addEventListener("click",()=>{S.tab=S.tab==="fav"?"all":"fav";update();$("count").scrollIntoView?.({block:"start"})});
+  $("moreBtn").addEventListener("click",()=>{shown+=PAGE;drawList(true);snap()});
+  addEventListener("hashchange",route);
+  document.addEventListener("change",e=>{const t=e.target.closest("[data-tick]");if(!t)return;const [id,i]=t.dataset.tick.split("|");const a=ticks[id]||(ticks[id]=[]);const n=+i,j=a.indexOf(n);t.checked?(j<0&&a.push(n)):(j>=0&&a.splice(j,1));save(K.list,ticks)});
+  let nt;document.addEventListener("input",e=>{const t=e.target.closest("[data-note]");if(!t)return;clearTimeout(nt);nt=setTimeout(()=>{const v=t.value.trim();v?notes[t.dataset.note]=v:delete notes[t.dataset.note];save(K.notes,notes)},300)});
+  document.addEventListener("submit",e=>{if(e.target.id!=="addForm")return;e.preventDefault();const g=id=>$(id).value.trim();
+    const m={id:editId||"my-"+Date.now().toString(36),name:g("fName"),flavour:$("fFlav").value,type:$("fType").value,programme:g("fProg"),cal:g("fCal"),pro:g("fPro"),carb:g("fCarb"),fat:g("fFat"),ing:$("fIng").value,method:$("fMeth").value,notes:$("fNotes").value};
+    if(!m.name){toast("Give it a name first");return}
+    const i=mine.findIndex(x=>x.id===m.id);i<0?mine.unshift(m):mine[i]=m;save(K.mine,mine);rebuild();editId=null;toast("Recipe saved");inApp=false;location.replace("#r-"+m.id)});
+  let deferred;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("installBtn").hidden=false});
+  $("installBtn").addEventListener("click",()=>{deferred?.prompt();$("installBtn").hidden=true});
+}
+async function getData(){
+  const res=await fetch("recipes.json");if(!res.ok)throw new Error("HTTP "+res.status);
+  const rd=res.body?.getReader?.();if(!rd)return res.json();
+  const parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$("loadMsg").textContent=`Loading recipes (${Math.round(got/1024)} KB)`}
+  const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
+  return JSON.parse(new TextDecoder().decode(all));
+}
+async function start(saved){
+  if(location.hash==="#framed")document.documentElement.classList.add("framed");
+  document.body.insertAdjacentHTML("afterbegin",DEFS);
+  bind();
+  favs=new Set(load(FAV_KEY,[]));
+  Object.assign(S,blank(),load(PREF_KEY,{}),saved?.S||{});
+  if(saved?.shown)shown=saved.shown;
+  $("listView").hidden=true;
+  try{
+    const d=await getData();BASE=d.recipes;
+    BASE.forEach((r,i)=>{num[r.id]=i+1});
+    notes=load(K.notes,{});mine=load(K.mine,[]);ticks=load(K.list,{});have=load(K.have,[]);sizePref=load(K.size,"native");
+    rebuild();
+    R.forEach((r,i)=>{r._hay=[r.name,r.creator,r.flavour,r.type,r.video?"video "+r.video.site:"",...r.keywords,...r.ingredients,...r.mixins,...r.tags,...r.dietary].join(" ").toLowerCase()});
+    $("heroLine").textContent=`${d.meta.count} Ninja Creami pints from ${new Set(BASE.map(r=>r.creator)).size} creators, each with the macros its creator published.`;
+    $("updated").textContent=`${d.meta.count} recipes · updated ${new Date(d.meta.updated+"T12:00:00").toLocaleDateString("en-NZ",{day:"numeric",month:"long",year:"numeric"})}`;
+  }catch(e){$("loadMsg").textContent="The recipes didn't load. Check your connection and refresh the page.";return}
+  $("loading").hidden=true;
+  saveFavs();drawStage();drawTiles();drawControls();
+  $("makeArt").innerHTML=asImg(art({seed:hash("make"),id:"mk",flav:"mango",bg:"#24160a",mix:"berries",icy:1}),"mk");
+  $("addArt").innerHTML=asImg(art({seed:hash("add"),id:"ad",flav:"mint",bg:"#05211b",mix:"chocolate chip",dense:1}),"ad");
+  try{const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone,ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),android=/Android/.test(ua);
+    if(!standalone&&(ios||android)&&!load("creami-app.hint.v1",0)&&!document.documentElement.classList.contains("framed")){
+      $("hintText").textContent=ios?"Keep Zero Hour on your home screen: tap the Share button, then Add to Home Screen.":"Keep Zero Hour on your home screen: tap the ⋮ menu, then Add to home screen.";$("hint").hidden=false;
+      $("hintClose").addEventListener("click",()=>{$("hint").hidden=true;save("creami-app.hint.v1",1)})}}catch(e){}
+  try{if("serviceWorker" in navigator&&/github\.io$|localhost$/.test(location.hostname))navigator.serviceWorker.register("sw.js")}catch(e){}
+  if(saved?.hash&&!location.hash)location.hash=saved.hash;
+  route();
+  if(!storeOK)toast("Favourites can't be saved in this preview");
+}
+const h=window.claude?.hot;
+h?.ready?h.ready(d=>start(d||{})):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
