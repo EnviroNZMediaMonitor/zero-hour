@@ -1,5 +1,5 @@
 // Zero Hour offline support. Bump VERSION when files change.
-const VERSION = "zh-2026-12-30d";
+const VERSION = "zh-2026-12-30e";
 const SHELL = ["./", "index.html", "recipes.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

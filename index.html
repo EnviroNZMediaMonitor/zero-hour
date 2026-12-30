@@ -129,6 +129,10 @@ select{height:44px;border:1px solid #33405a;border-radius:3px;background:var(--b
 .dcover .art{position:absolute;inset:0;z-index:-2}
 .dcover::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,9,14,.4) 0%,transparent 25%,rgba(7,9,14,.55) 62%,var(--bg) 100%)}
 .dcover .wrap{width:100%;padding-bottom:22px}
+.dcover{padding-top:calc(max(12px,env(safe-area-inset-top)) + 68px)}
+.framed .dcover{padding-top:104px}
+.dtop{z-index:3}
+.dcover h2{overflow-wrap:anywhere}
 .dtop{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0}
 .dtop .wrap{display:flex;justify-content:space-between;align-items:center;padding-bottom:0}
 .dtop .fav{position:static}
@@ -217,7 +221,7 @@ footer b{color:#d4dae3}
 .phead .wrap{display:grid;gap:10px}
 .phead h2{font-size:clamp(44px,12vw,80px)}
 .phead p{margin:0 0 10px;color:#c4ccd8}
-.pbody{padding:18px 0 40px}
+.pbody{padding-top:18px;padding-bottom:40px}
 .swap{display:block;margin-top:4px;font-size:13px;color:var(--gold)}
 .swap::before{content:"NZ: ";font-weight:700}
 .seg{display:inline-flex;border:1px solid #33405a;border-radius:3px;overflow:hidden;margin-top:14px}
@@ -787,18 +791,18 @@ function detail(r){
   const sc=a=>a&&a.map(v=>v==null?null:Math.round(v*f*10)/10);
   const on=favs.has(r.id),s=sc(r.stated),p=sc(r.pint),m=p||s;
   const stat=(lab,v,max,c,u)=>`<div class="stat"><span class="k">${lab}</span><span class="track"><i style="--c:${c}" data-w="${v==null?0:Math.min(100,v/max*100).toFixed(1)}"></i></span><b>${fmt(v)}${u}</b></div>`;
-  const stated=`As published: ${fmt(s[0])} cal and ${fmt(s[1])} g protein, ${esc(r.serving)}${r.basis?" ("+esc(r.basis)+")":""}.`;
+  const stated=`${f!==1?"The creator published ":"As published: "}${fmt(r.stated[0])} cal and ${fmt(r.stated[1])} g protein, ${esc(r.serving)}${r.basis?" ("+esc(r.basis)+")":""}.`;
   const li=a=>a.map(x=>{const t=scaleLine(x,f),sw=swapFor(x);return `<li><label><input type="checkbox"><span>${esc(t)}${sw?`<span class="swap">${esc(sw)}</span>`:""}</span></label></li>`}).join("");
   const rel=R.filter(x=>x.id!==r.id&&x.flavour===r.flavour).sort((a,b)=>hash(a.id+r.id)-hash(b.id+r.id)).slice(0,4);
   const fl=(FLAVS.find(x=>x.f===r.flavour)||{label:r.flavour}).label;
   return `<section class="dcover">${recipeArt(r,"d")}
     <div class="dtop"><div class="wrap"><button type="button" class="ibtn" id="back">‹ All recipes</button><button type="button" class="fav" data-fav="${r.id}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} favourites">${on?"★":"☆"}</button></div></div>
     <div class="wrap"><span class="k" style="color:var(--gold)">${no(r)} · ${esc(r.flavour)} · ${esc(r.type)}</span>
-      <h2 class="metal">${esc(r.name)}</h2><div class="by">By ${esc(r.creator)} on ${esc(r.platform)}</div>
+      <h2 class="metal">${esc(r.name)}</h2><div class="by">${r.mine?"Your own recipe":`By ${esc(r.creator)} on ${esc(r.platform)}`}</div>
       <div class="seg" role="group" aria-label="Pint size"><button type="button" data-size="std" aria-pressed="${want==="std"}">Standard pint</button><button type="button" data-size="deluxe" aria-pressed="${want==="deluxe"}">Deluxe pint</button></div>
       ${f!==1?`<p class="scaled">Scaled for a ${want==="deluxe"?"Deluxe (about 710 ml)":"standard (about 470 ml)"} pint from the creator's ${dlx?"Deluxe":"standard"} recipe. Amounts and macros are multiplied, so round to suit.</p>`:""}
       <div class="stats">${stat("Calories",m[0],1000,"var(--red2)","")}${stat("Protein",m[1],80,"var(--blue)"," g")}${stat("Carbs",m[2],150,"#d4dae3"," g")}${stat("Fat",m[3],60,"var(--gold)"," g")}</div>
-      <p class="basis"><b>${p?"Per pint.":"Per serving as published."}</b> ${p?(r.calc?`Worked out from the creator's per-serving figures (${r.spp} servings a pint). `:"")+stated:"The source doesn't say how much of a pint this covers. "+stated}</p>
+      <p class="basis"><b>${p?(f!==1?`Per ${want==="deluxe"?"Deluxe":"standard"} pint, scaled.`:"Per pint."):(f!==1?"Per serving, scaled.":"Per serving as published.")}</b> ${p?(r.calc?`Worked out from the creator's per-serving figures (${r.spp} servings a pint). `:"")+stated:"The source doesn't say how much of a pint this covers. "+stated}</p>
       <div class="tags">${r.tags.map(t=>`<span class="tag" style="--c:${MCOL[t]||"#d4dae3"}">${esc(t)}</span>`).join("")}${r.dietary.map(d=>`<span class="tag">${esc(d)}</span>`).join("")}</div>
       <div class="actions">${r.mine?`<button type="button" class="btn" data-edit="${r.id}">Edit</button><button type="button" class="btn ghost danger" data-del="${r.id}">Delete</button>`:""}${r.video?`<a class="btn" href="${esc(r.video.url)}" target="_blank" rel="noopener noreferrer">▶ ${r.video.kind==="video"?"Watch the video on "+esc(r.video.site):"Creator's "+esc(r.video.site)+" videos"}</a>`:""}${r.mine||(r.video&&r.video.url===r.url)?"":`<a class="btn${r.video?" ghost":""}" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Creator's photo and original ↗</a>`}<button type="button" class="btn ghost" id="copyLink">Copy link</button></div>
     </div></section>
