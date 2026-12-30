@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zero Hour</title>
+<title>Zero° Hour</title>
 <meta name="claude:search" content="Zero Hour is a mobile recipe finder for the Ninja Creami, with over 600 pints from many creators and their published macros. You pick a flavour or a mood, search, filter by calories, protein and diet, open a recipe's ingredients and steps, and star favourites that stay on your phone. It looks like a run of action-film posters: the opening shows a line-up of five pints in a V against a burning city sky, and each recipe gets a lit, textured scoop of its flavour on a dark set with lens flare, smoke, grain and chrome type.">
 <meta name="theme-color" content="#07090e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -282,9 +282,9 @@ button,a{touch-action:manipulation}
 <div id="listView">
   <section class="stage" id="stage">
     <div class="bgart" id="stageArt"></div>
-    <div class="brand"><div class="wrap"><span class="logo">ZERO<i>/</i>HOUR</span><a class="tipsbtn" href="#tips" data-tips>Tips and tricks</a></div></div>
+    <div class="brand"><div class="wrap"><span class="logo">ZERO°<i>/</i>HOUR</span><a class="tipsbtn" href="#tips" data-tips>Tips and tricks</a></div></div>
     <div class="wrap">
-      <h1 class="metal rise">Zero<br>Hour</h1>
+      <h1 class="metal rise">Zero°<br>Hour</h1>
       <p class="sub rise" id="heroLine">Ninja Creami pints, each with the macros its creator published.</p>
       <div class="pick rise" id="pick"></div>
     </div>
@@ -340,7 +340,7 @@ button,a{touch-action:manipulation}
 <div id="detailView" hidden></div>
 <div id="tipsView" hidden></div>
 <div id="pageView" hidden></div>
-<div class="loading" id="loading"><h2 class="metal">Zero Hour</h2><p id="loadMsg">Loading recipes</p></div>
+<div class="loading" id="loading"><h2 class="metal">Zero° Hour</h2><p id="loadMsg">Loading recipes</p></div>
 
 <footer>
   <div class="wrap">
@@ -866,12 +866,12 @@ const backupCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:1,favs:[
 function route(){
   const h=location.hash.slice(1),r=h.startsWith("r-")?byId[h.slice(2)]:null,tips=h==="tips",PG={list:listPage,make:makePage,add:addPage,backup:backupPage}[h];
   $("tipsView").hidden=!tips;$("pageView").hidden=!PG;
-  if(PG){$("listView").hidden=true;$("detailView").hidden=true;$("pageView").innerHTML=PG();document.title=({list:"Shopping list",make:"What can I make?",add:"Add your own",backup:"Backup"})[h]+" · Zero Hour";window.scrollTo(0,0);return}
-  if(tips){$("listView").hidden=true;$("detailView").hidden=true;$("tipsView").innerHTML=tipsPage();document.title="Tips and tricks · Zero Hour";window.scrollTo(0,0);return}
+  if(PG){$("listView").hidden=true;$("detailView").hidden=true;$("pageView").innerHTML=PG();document.title=({list:"Shopping list",make:"What can I make?",add:"Add your own",backup:"Backup"})[h]+" · Zero° Hour";window.scrollTo(0,0);return}
+  if(tips){$("listView").hidden=true;$("detailView").hidden=true;$("tipsView").innerHTML=tipsPage();document.title="Tips and tricks · Zero° Hour";window.scrollTo(0,0);return}
   $("listView").hidden=!!r;$("detailView").hidden=!r;
-  if(r){$("detailView").innerHTML=detail(r);document.title=r.name+" · Zero Hour";window.scrollTo(0,0);
+  if(r){$("detailView").innerHTML=detail(r);document.title=r.name+" · Zero° Hour";window.scrollTo(0,0);
     requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".track i").forEach(i=>i.style.width=i.dataset.w+"%")))}
-  else{document.title="Zero Hour";drawList(true);requestAnimationFrame(()=>window.scrollTo(0,lastScroll))}
+  else{document.title="Zero° Hour";drawList(true);requestAnimationFrame(()=>window.scrollTo(0,lastScroll))}
 }
 function go(id){if($("detailView").hidden)lastScroll=window.scrollY;inApp=true;location.hash="r-"+id}
 function rebuild(){
@@ -958,7 +958,7 @@ async function start(saved){
   $("addArt").innerHTML=asImg(art({seed:hash("add"),id:"ad",flav:"mint",bg:"#05211b",mix:"chocolate chip",dense:1}),"ad");
   try{const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone,ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),android=/Android/.test(ua);
     if(!standalone&&(ios||android)&&!load("creami-app.hint.v1",0)&&!document.documentElement.classList.contains("framed")){
-      $("hintText").textContent=ios?"Keep Zero Hour on your home screen: tap the Share button, then Add to Home Screen.":"Keep Zero Hour on your home screen: tap the ⋮ menu, then Add to home screen.";$("hint").hidden=false;
+      $("hintText").textContent=ios?"Keep Zero° Hour on your home screen: tap the Share button, then Add to Home Screen.":"Keep Zero° Hour on your home screen: tap the ⋮ menu, then Add to home screen.";$("hint").hidden=false;
       $("hintClose").addEventListener("click",()=>{$("hint").hidden=true;save("creami-app.hint.v1",1)})}}catch(e){}
   try{if("serviceWorker" in navigator&&/github\.io$|localhost$/.test(location.hostname))navigator.serviceWorker.register("sw.js")}catch(e){}
   if(saved?.hash&&!location.hash)location.hash=saved.hash;
