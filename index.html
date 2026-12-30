@@ -138,6 +138,14 @@ select{height:44px;border:1px solid #33405a;border-radius:3px;background:var(--b
 .dtop .fav{position:static}
 .dcover h2{font-size:clamp(46px,12vw,96px);margin:6px 0 8px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.8))}
 .dcover .by{font-weight:600;color:#dfe4ec}
+.loved{color:var(--gold);font-weight:700}
+.lovedline{margin-top:8px;color:#dfe4ec;font-size:14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.lovedline .stars{font-size:18px;letter-spacing:2px}
+.sr{position:relative;display:inline-block;line-height:1}
+.sr0{color:rgba(255,255,255,.22)}
+.sr1{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:var(--gold)}
+.lovedline .why{flex-basis:100%;color:#b9c2cf;font-size:13px}
+.lovedline.none{color:#9aa5b5;font-size:13px}
 .stats{display:grid;gap:10px;margin-top:18px;max-width:640px}
 .stat{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.6em;gap:10px;align-items:center}
 .stat .k{color:#c4ccd8}
@@ -325,6 +333,7 @@ button,a{touch-action:manipulation}
           <div class="row">
             <label for="sort" class="note">Sort</label>
             <select id="sort">
+              <option value="pop">Most loved</option>
               <option value="az">A to Z</option>
               <option value="cal">Fewest calories</option>
               <option value="pro">Most protein</option>
@@ -349,6 +358,7 @@ button,a{touch-action:manipulation}
 <footer>
   <div class="wrap">
     <p><b>About the numbers.</b> Macros are as each creator published them. Where a creator gives per-serving figures and says how many servings a pint makes, the per-pint figure is worked out and marked. Dietary labels are read from the ingredient lists, so check product labels for allergies.</p>
+    <p><b>About the stars.</b> The gold stars show how much people liked, saved, shared, rated and commented on each recipe online, checked on 30 December 2026. TikTok recipes are scored against other TikToks, and recipe-site recipes against other sites. Recipes with too little online reaction aren't scored. Most loved puts the highest first.</p>
     <p><b>About the pictures.</b> The pictures are drawn by this app from each recipe's flavours. The creators' own photos and full write-ups are on their pages: tap through from any recipe.</p>
     <p><b>About the measurements.</b> Everything is in grams and millilitres, with the creator's cups and spoons in brackets. Where a creator used US cups, ounces or pounds, the metric figure is converted and rounded (a US cup is 240 ml, a NZ cup 250 ml).</p>
     <p>Favourites, notes and your own recipes are saved on this device only. <a href="#backup" data-view="backup" style="color:#8cc2ff">Back them up or move them to another phone</a>.</p>
@@ -714,7 +724,7 @@ function mineToRecipe(m){const p=[m.cal,m.pro,m.carb,m.fat].map(v=>v===""||v==nu
 /* ---------- state ---------- */
 let BASE=[],R=[],byId={},num={},storeOK=true,shown=PAGE,lastScroll=0,inApp=false;
 let favs=new Set();
-const blank=()=>({q:"",tab:"all",powers:[],flavour:[],diet:[],type:[],base:[],maxCal:1000,minPro:0,sort:"az"});
+const blank=()=>({q:"",tab:"all",powers:[],flavour:[],diet:[],type:[],base:[],maxCal:1000,minPro:0,sort:"pop"});
 let S=blank();
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){storeOK=false;return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){storeOK=false}}
@@ -757,16 +767,17 @@ function matches(r){
   return true;
 }
 const BIG=1e9,ratio=r=>{const m=r.pint||r.stated;return m&&m[0]&&m[1]!=null?m[1]/m[0]:-1};
-const SORTS={az:(a,b)=>a.name.localeCompare(b.name),cal:(a,b)=>(a.pint?.[0]??BIG)-(b.pint?.[0]??BIG)||a.name.localeCompare(b.name),
+const SORTS={pop:(a,b)=>(b.pop?b.pop.stars:0)-(a.pop?a.pop.stars:0)||(b.pop?b.pop.p:0)-(a.pop?a.pop.p:0)||a.name.localeCompare(b.name),az:(a,b)=>a.name.localeCompare(b.name),cal:(a,b)=>(a.pint?.[0]??BIG)-(b.pint?.[0]??BIG)||a.name.localeCompare(b.name),
   pro:(a,b)=>(b.pint?.[1]??-1)-(a.pint?.[1]??-1)||a.name.localeCompare(b.name),ratio:(a,b)=>ratio(b)-ratio(a)||a.name.localeCompare(b.name)};
 
 const no=r=>r.mine?"My recipe":"No. "+String(num[r.id]).padStart(3,"0");
+function starRow(v){return `<span class="sr"><span class="sr0">★★★★★</span><span class="sr1" style="width:${v/5*100}%">★★★★★</span></span>`}
 function cover(r,wide){
   const on=favs.has(r.id),m=r.pint||r.stated;
   return `<article class="cover${wide?" wide":""}">${coverArt(r)}
   <a href="#r-${r.id}" data-open="${r.id}" aria-label="${esc(r.name)}"><span class="no">${r.mine?`<span class="mine">My recipe</span>`:no(r)}${r.video&&r.video.kind==="video"?` <span class="vid">▶ Video</span>`:""}</span>
   <span class="meta"><span class="k fl">${esc(r.flavour)}</span><h3>${esc(r.name)}</h3>
-  <span class="mac"><span class="c">${fmt(m[0])} cal</span><span class="p">${fmt(m[1])} g protein</span>${r.pint?"":`<span>per serving</span>`}</span>
+  <span class="mac">${r.pop?`<span class="loved" aria-label="${r.pop.stars} out of 5 stars">★ ${r.pop.stars.toFixed(1)}</span>`:""}<span class="c">${fmt(m[0])} cal</span><span class="p">${fmt(m[1])} g protein</span>${r.pint?"":`<span>per serving</span>`}</span>
   ${wide?`<span class="by" style="display:block">${esc(r.creator)}</span>`:""}</span></a>
   <button type="button" class="fav" data-fav="${r.id}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} favourites">${on?"★":"☆"}</button></article>`;
 }
@@ -799,6 +810,7 @@ function detail(r){
     <div class="dtop"><div class="wrap"><button type="button" class="ibtn" id="back">‹ All recipes</button><button type="button" class="fav" data-fav="${r.id}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} favourites">${on?"★":"☆"}</button></div></div>
     <div class="wrap"><span class="k" style="color:var(--gold)">${no(r)} · ${esc(r.flavour)} · ${esc(r.type)}</span>
       <h2 class="metal">${esc(r.name)}</h2><div class="by">${r.mine?"Your own recipe":`By ${esc(r.creator)} on ${esc(r.platform)}`}</div>
+      ${r.mine?"":(r.pop?`<div class="lovedline"><span class="stars" aria-label="${r.pop.stars} out of 5 stars">${starRow(r.pop.stars)}</span> <b>${r.pop.stars.toFixed(1)}</b><span class="why">${esc(r.pop.why)}</span></div>`:`<div class="lovedline none">Not rated yet: too little online reaction to score.</div>`)}
       <div class="seg" role="group" aria-label="Pint size"><button type="button" data-size="std" aria-pressed="${want==="std"}">Standard pint</button><button type="button" data-size="deluxe" aria-pressed="${want==="deluxe"}">Deluxe pint</button></div>
       ${f!==1?`<p class="scaled">Scaled for a ${want==="deluxe"?"Deluxe (about 710 ml)":"standard (about 470 ml)"} pint from the creator's ${dlx?"Deluxe":"standard"} recipe. Amounts and macros are multiplied, so round to suit.</p>`:""}
       <div class="stats">${stat("Calories",m[0],1000,"var(--red2)","")}${stat("Protein",m[1],80,"var(--blue)"," g")}${stat("Carbs",m[2],150,"#d4dae3"," g")}${stat("Fat",m[3],60,"var(--gold)"," g")}</div>
